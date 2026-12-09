@@ -89,18 +89,65 @@
       box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
     }
 
-    .progress {
-      height: 2px;
-      background: var(--line);
-      border-radius: 2px;
-      overflow: hidden;
+    /* Clear 4-Step Bar */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 25%;
+    .sb-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--subtle);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .sb-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+
+    .sb-item.active {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--line-focus);
+    }
+
+    .sb-item.active .sb-num {
       background: var(--text);
-      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      color: #09090b;
+    }
+
+    .sb-item.done {
+      color: var(--green);
+    }
+
+    .sb-item.done .sb-num {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+    }
+
+    @media (max-width: 440px) {
+      .sb-item { font-size: 11px; padding: 6px 4px; gap: 4px; }
+      .sb-num { width: 16px; height: 16px; font-size: 10px; }
     }
 
     /* Stage */
@@ -128,9 +175,9 @@
     /* Steps 2-4: Clean 2-col layout with live 3D iPhone on the right */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
-      gap: clamp(24px, 4vw, 48px);
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr) 248px;
+      gap: clamp(24px, 4vw, 44px);
+      align-items: start;
     }
 
     @media (max-width: 760px) {
@@ -340,18 +387,18 @@
 
     .phone-3d {
       width: 100%;
-      max-width: 280px;
+      max-width: 244px;
       background: linear-gradient(165deg, #1c1c22 0%, #0d0d10 100%);
-      border-radius: 36px;
-      padding: 14px 14px 18px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 30px;
+      padding: 12px 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        -14px 22px 48px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transform: rotateY(-8deg) rotateX(3deg);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.3s ease;
+        -10px 18px 40px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: rotateY(-7deg) rotateX(2deg);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.25s ease;
       display: grid;
-      gap: 11px;
+      gap: 9px;
     }
 
     .phone-3d:hover {
@@ -362,7 +409,7 @@
 
     @media (max-width: 760px) {
       .workspace {
-        padding-bottom: 210px;
+        padding-bottom: 132px;
       }
 
       .phone-stage {
@@ -372,61 +419,62 @@
         bottom: 0;
         top: auto;
         z-index: 40;
-        padding: 0 14px;
+        padding: 0 12px;
         pointer-events: none;
       }
 
       .phone-3d {
         pointer-events: auto;
-        max-width: 400px;
+        max-width: 380px;
         transform: none;
-        border-radius: 28px 28px 0 0;
+        border-radius: 22px 22px 0 0;
         border-bottom: 0;
-        padding: 10px 16px 16px;
-        gap: 8px;
-        max-height: 185px;
+        padding: 8px 14px 12px;
+        gap: 7px;
+        max-height: 112px;
         overflow: hidden;
         cursor: pointer;
-        box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
       .phone-3d.expanded {
-        max-height: 72dvh;
+        max-height: 68dvh;
         overflow-y: auto;
       }
 
       .phone-notch {
-        width: 40px;
-        height: 4px;
+        width: 34px;
+        height: 3.5px;
         background: rgba(255, 255, 255, 0.22);
       }
 
       .phone-top {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 9px;
         text-align: left;
         padding-top: 0;
       }
 
       .phone-avatar {
-        width: 40px;
-        height: 40px;
-        font-size: 15px;
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
         flex-shrink: 0;
       }
 
-      .phone-name { font-size: 15px; }
+      .phone-name { font-size: 14px; line-height: 1.2; }
+      .phone-org { font-size: 11px; margin-top: 0; }
 
       .phone-rows {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
+        gap: 5px;
       }
 
       .phone-row.wide { grid-column: 1 / -1; }
-      .phone-row { padding: 6px 10px; border-radius: 10px; }
-      .phone-k { font-size: 10px; }
-      .phone-v { font-size: 12.5px; }
+      .phone-row { padding: 5px 8px; border-radius: 8px; }
+      .phone-k { font-size: 9.5px; }
+      .phone-v { font-size: 11.5px; }
     }
 
     .phone-notch {
@@ -559,8 +607,11 @@
         <span>%100 tarayıcıda</span>
       </div>
     </div>
-    <div class="progress" aria-hidden="true">
-      <div class="progress-fill" id="progressFill"></div>
+    <div class="steps-bar" aria-label="İlerleme">
+      <div class="sb-item active" id="sb1"><span class="sb-num">1</span>Yapıştır</div>
+      <div class="sb-item" id="sb2"><span class="sb-num">2</span>İsim & Tel</div>
+      <div class="sb-item" id="sb3"><span class="sb-num">3</span>Kurum</div>
+      <div class="sb-item" id="sb4"><span class="sb-num">4</span>İndir</div>
     </div>
   </header>
 
@@ -568,8 +619,8 @@
     <!-- ADIM 1: Yapıştır / Yükle (otomatik geçer) -->
     <section class="step1-wrap" id="step1">
       <div class="head center">
-        <h1>Öğrenci listeni yapıştır</h1>
-        <p class="sub">Excel veya Google Sheets'ten kopyalayıp yapıştır — sonraki adıma otomatik geçer.</p>
+        <h1>1. Listeyi buraya yapıştır</h1>
+        <p class="sub">Excel veya Google Tablolar'dan kopyalayıp yapıştır. Gerisini biz otomatik hallederiz.</p>
       </div>
 
       <div class="paste-wrap" id="dropzone">
@@ -595,8 +646,8 @@
         <section class="step" id="step2" hidden>
           <div class="head">
             <span class="count-tag" id="countTag"></span>
-            <h2>İsim ve telefonlar</h2>
-            <p class="sub">Otomatik eşleştirildi, sağdaki karttan kontrol et.</p>
+            <h2>2. İsim ve telefonları kontrol et</h2>
+            <p class="sub">Biz otomatik seçtik. Yanlışsa değiştir, doğruysa devam et.</p>
           </div>
 
           <div class="form-stack">
@@ -641,8 +692,8 @@
         <!-- ADIM 3: Kurum & Ek Bilgiler -->
         <section class="step" id="step3" hidden>
           <div class="head">
-            <h2>Kurum ve ek bilgiler</h2>
-            <p class="sub">İsteğe bağlı — boş bırakıp direkt geçebilirsin.</p>
+            <h2>3. Kurum veya sınıf adı yaz</h2>
+            <p class="sub">İstersen boş bırakıp direkt devam edebilirsin.</p>
           </div>
 
           <div class="form-stack">
@@ -676,8 +727,8 @@
         <!-- ADIM 4: İndir & Telefona Ekle -->
         <section class="step" id="step4" hidden>
           <div class="head">
-            <h2>Rehberin hazır</h2>
-            <p class="sub">İndirip WhatsApp veya Mail ile kendine at, tek dokunuşla hepsini ekle.</p>
+            <h2>4. İndir ve telefona ekle</h2>
+            <p class="sub">Dosyayı indirip WhatsApp veya Mail ile kendine at, açtığında hepsi tek tıkla eklenir.</p>
           </div>
 
           <div class="warn" id="warnNote" role="status" hidden></div>
@@ -788,7 +839,7 @@
         step4: $('step4'),
         btnBack: $('btnBack'),
         stepBrand: $('stepBrand'),
-        progressFill: $('progressFill'),
+        sbItems: [ $('sb1'), $('sb2'), $('sb3'), $('sb4') ],
         dropzone: $('dropzone'),
         rawInput: $('rawInput'),
         fileInput: $('fileInput'),
@@ -846,7 +897,12 @@
         els.step4.hidden = n !== 4;
         els.btnBack.hidden = n === 1;
         els.stepBrand.hidden = n !== 1;
-        els.progressFill.style.width = `${n * 25}%`;
+        els.sbItems.forEach((el, i) => {
+          const idx = i + 1;
+          el.classList.toggle('active', idx === n);
+          el.classList.toggle('done', idx < n);
+          el.querySelector('.sb-num').textContent = idx < n ? '✓' : String(idx);
+        });
         els.doneMsg.hidden = true;
         if (n >= 2) renderPreview();
         window.scrollTo({ top: 0, behavior: 'smooth' });
