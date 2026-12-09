@@ -4,29 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>Toplu Öğrenci Rehberi (.vcf)</title>
+  <title>Öğrenci Rehberi (.vcf)</title>
   <style>
     :root {
       color-scheme: dark;
       --bg: #09090b;
-      --surface: #111114;
-      --surface-2: #18181c;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --surface: #131316;
+      --surface-hover: #1c1c21;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-focus: rgba(255, 255, 255, 0.32);
       --text: #fafafa;
-      --muted: #a1a1aa;
-      --subtle: #71717a;
+      --muted: #8e8e93;
+      --subtle: #52525b;
       --accent: #38bdf8;
       --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.08);
-      --green-border: rgba(52, 211, 153, 0.24);
       --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.08);
-      --amber-border: rgba(251, 191, 36, 0.24);
-      --radius: 16px;
-      --radius-sm: 10px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
       accent-color: var(--accent);
     }
 
@@ -38,767 +32,616 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     body {
       min-height: 100dvh;
-      padding: clamp(20px, 4vw, 40px) 16px 56px;
-      background-image: radial-gradient(60% 35% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 70%);
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(50% 35% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 70%);
     }
 
-    .wrap {
-      max-width: 780px;
+    /* Top minimal bar */
+    .topbar {
+      width: 100%;
+      max-width: 520px;
       margin: 0 auto;
-      display: grid;
-      gap: 20px;
-    }
-
-    /* Header */
-    header {
+      padding: 20px 20px 0;
       display: grid;
       gap: 14px;
     }
 
-    .top-row {
+    .topbar-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      min-height: 32px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
-      font-weight: 650;
-      letter-spacing: -0.03em;
+    .back-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .trust-badge {
+    .back-btn:hover { color: var(--text); }
+
+    .privacy-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green);
-      font-size: 0.78rem;
-      font-weight: 500;
-    }
-
-    .trust-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
-
-    /* Stepper */
-    nav.stepper {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .step-tab {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--subtle);
-      font-size: 0.84rem;
-      font-weight: 550;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .step-tab:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .step-tab.active {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .step-tab.done {
-      color: var(--green);
-      border-color: var(--green-border);
-    }
-
-    .step-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      display: inline-grid;
-      place-items: center;
-      font-size: 0.74rem;
-      font-family: var(--mono);
-      background: rgba(255, 255, 255, 0.05);
-      flex-shrink: 0;
-    }
-
-    .step-tab.active .step-dot {
-      background: var(--text);
-      color: #09090b;
-      font-weight: 700;
-    }
-
-    .step-tab.done .step-dot {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    /* Card */
-    section.card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: clamp(18px, 3vw, 26px);
-      display: grid;
-      gap: 18px;
-    }
-
-    .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-
-    .card-sub {
-      margin: 2px 0 0;
-      font-size: 0.86rem;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .count-pill {
-      font-size: 0.8rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
+    .privacy-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
     }
 
-    /* Step 1 */
-    .dropzone {
-      border-radius: var(--radius-sm);
-      border: 1px dashed var(--border-strong);
-      background: var(--bg);
+    /* Hairline progress bar */
+    .progress {
+      height: 2px;
+      background: var(--line);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: var(--text);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Centered Stage */
+    main.stage {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: clamp(24px, 6vh, 56px) 20px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step {
+      display: grid;
+      gap: 24px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .step { animation: none; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .head {
+      text-align: center;
+      display: grid;
+      gap: 6px;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 4vw, 1.85rem);
+      font-weight: 650;
+      letter-spacing: -0.035em;
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .count-tag {
+      display: inline-block;
+      margin: 2px auto 0;
+      font-size: 13px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    /* Step 1: Frameless Paste Surface */
+    .paste-wrap {
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .dropzone.drag-over {
+    .paste-wrap.drag-over {
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.06);
     }
 
-    .dropzone:focus-within {
-      border-color: rgba(255, 255, 255, 0.35);
-      border-style: solid;
-    }
+    .paste-wrap:focus-within { border-color: var(--line-focus); }
 
     textarea#rawInput {
       width: 100%;
-      min-height: 170px;
-      max-height: 320px;
-      resize: vertical;
+      min-height: 168px;
+      resize: none;
       background: transparent;
       color: var(--text);
       border: 0;
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      line-height: 1.55;
+      padding: 18px;
+      font-family: var(--font);
+      font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+      line-height: 1.5;
       outline: none;
       display: block;
     }
 
-    textarea#rawInput::placeholder {
-      color: var(--subtle);
-      font-family: var(--font);
-      font-size: 0.9rem;
-    }
+    textarea#rawInput::placeholder { color: var(--subtle); }
 
-    .row {
+    .inline-actions {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .spacer { flex: 1; }
-
-    /* Buttons */
-    button {
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 550;
-      line-height: 1;
-      border-radius: 9px;
-      padding: 10px 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      gap: 7px;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-    }
-
-    button:hover:not(:disabled) {
-      background: #222228;
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    button:active:not(:disabled) { transform: translateY(1px); }
-
-    button:focus-visible, select:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    button.ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-    }
-
-    button.ghost:hover:not(:disabled) {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    button.primary {
-      background: var(--text);
-      color: #09090b;
-      border-color: var(--text);
-      padding: 12px 18px;
-      font-size: 0.92rem;
-      font-weight: 650;
-    }
-
-    button.primary:hover:not(:disabled) {
-      background: #e4e4e7;
-      border-color: #e4e4e7;
-    }
-
-    button.primary.full { width: 100%; padding: 14px 20px; font-size: 0.96rem; }
-
-    button:disabled { opacity: 0.38; cursor: not-allowed; }
-
-    /* Step 2 */
-    .step2-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.9fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 680px) {
-      .step2-grid { grid-template-columns: 1fr; }
-    }
-
-    .mapping-panel { display: grid; gap: 14px; }
-
-    .fields-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 460px) {
-      .fields-grid { grid-template-columns: 1fr; }
+    /* Clean Form Stack (no heavy frames) */
+    .form-stack {
+      display: grid;
+      gap: 14px;
     }
 
-    .field { display: grid; gap: 5px; }
-    .field.full { grid-column: 1 / -1; }
+    .field {
+      display: grid;
+      gap: 6px;
+    }
 
     .field label {
-      font-size: 0.76rem;
-      font-weight: 550;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--muted);
+      padding-left: 2px;
     }
 
     select, input[type="text"] {
       width: 100%;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
       outline: none;
+      transition: border-color 0.15s ease;
     }
 
-    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+    select:focus, input[type="text"]:focus { border-color: var(--line-focus); }
 
-    .checks { display: grid; gap: 8px; padding-top: 2px; }
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+      padding-top: 4px;
+    }
 
-    .check-label {
+    .toggle {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 0.84rem;
+      gap: 10px;
+      font-size: 14px;
       color: var(--muted);
       cursor: pointer;
       user-select: none;
     }
 
-    .check-label:hover { color: var(--text); }
-    .check-label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
+    .toggle:hover { color: var(--text); }
+    .toggle input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
 
-    /* iPhone Contact Preview */
-    .preview-shell {
-      background: #0c0c0e;
-      border: 1px solid var(--border-strong);
+    /* Buttons */
+    button.btn {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 550;
+      border-radius: 12px;
+      padding: 13px 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button.btn:hover:not(:disabled) { background: var(--surface-hover); }
+    button.btn:active:not(:disabled) { transform: scale(0.99); }
+
+    button.btn.primary {
+      width: 100%;
+      background: var(--text);
+      color: #09090b;
+      border-color: var(--text);
+      font-weight: 650;
+      padding: 15px 20px;
+      font-size: 16px;
+    }
+
+    button.btn.primary:hover:not(:disabled) { background: #e4e4e7; }
+    button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    button.btn.subtle {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+
+    button.btn.subtle:hover { color: var(--text); background: var(--surface); }
+
+    /* Minimal Contact Preview (Step 4) */
+    .contact-preview {
+      background: var(--surface);
       border-radius: 20px;
-      padding: 16px 14px 14px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .preview-tag {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--subtle);
-      text-align: center;
-    }
-
-    .ios-header {
-      display: grid;
-      justify-items: center;
-      gap: 5px;
-      text-align: center;
-    }
-
-    .ios-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #3f3f46, #27272a);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-
-    .ios-name { font-size: 1.05rem; font-weight: 650; word-break: break-word; }
-    .ios-org { font-size: 0.78rem; color: var(--muted); margin-top: -3px; }
-    .ios-rows { display: grid; gap: 7px; }
-
-    .ios-row {
-      background: #18181c;
-      border-radius: 10px;
-      padding: 8px 11px;
-      display: grid;
-      gap: 1px;
-    }
-
-    .ios-row-label { font-size: 0.68rem; color: var(--muted); }
-    .ios-row-val { font-size: 0.84rem; font-variant-numeric: tabular-nums; word-break: break-word; }
-    .ios-row-val.phone { color: var(--accent); }
-    .ios-empty { text-align: center; color: var(--subtle); font-size: 0.82rem; padding: 10px 0; }
-
-    /* Step 3: Action + Animated Visual Guide */
-    .warn-note {
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber);
-      font-size: 0.84rem;
-      font-weight: 500;
-    }
-
-    .status-note {
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green);
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-
-    .guide-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      padding: 20px 18px;
       display: grid;
       gap: 14px;
     }
 
-    .guide-head {
+    .cp-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cp-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #27272a;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .cp-name { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+    .cp-org { font-size: 13px; color: var(--muted); }
+
+    .cp-list {
+      display: grid;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .cp-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .cp-k { color: var(--muted); flex-shrink: 0; }
+    .cp-v { text-align: right; font-variant-numeric: tabular-nums; word-break: break-word; }
+    .cp-v.phone { color: var(--accent); }
+
+    /* Notices */
+    .warn {
+      text-align: center;
+      font-size: 13px;
+      color: var(--amber);
+    }
+
+    .done-msg {
+      text-align: center;
+      font-size: 14px;
+      color: var(--green);
+    }
+
+    /* Ultra-clean Visual Guide */
+    .guide {
+      display: grid;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .guide-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .guide-title {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
+    .guide-label { font-size: 13px; color: var(--muted); }
 
-    .os-switch {
+    .os-tabs {
       display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      gap: 4px;
     }
 
-    .os-btn {
-      border: 0;
+    .os-tab {
       background: transparent;
-      color: var(--muted);
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      border-radius: 6px;
+      border: 0;
+      color: var(--subtle);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
-    .os-btn.active {
-      background: var(--surface-2);
+    .os-tab.active {
+      background: var(--surface);
       color: var(--text);
     }
 
-    .visual-steps {
+    .vsteps {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
-    @media (max-width: 560px) {
-      .visual-steps { grid-template-columns: 1fr; }
-    }
-
     .vstep {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 12px 10px;
       display: grid;
-      gap: 8px;
+      gap: 6px;
       justify-items: center;
       text-align: center;
-      transition: border-color 0.3s ease;
     }
 
-    .vstep svg {
-      width: 100%;
-      max-width: 130px;
-      height: 76px;
-    }
+    .vstep svg { width: 100%; max-width: 96px; height: 54px; }
+    .vstep-txt { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .vstep-txt strong { color: var(--text); }
 
-    .vstep-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .vstep-label strong { color: var(--text); }
-
-    /* Subtle step-by-step highlight animation */
     @media (prefers-reduced-motion: no-preference) {
-      @keyframes stepPulse {
-        0%, 100% { border-color: var(--border); box-shadow: none; }
-        15%, 30% { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2); }
+      @keyframes tapPulse {
+        0%, 100% { r: 3; opacity: 0; }
+        20% { r: 5; opacity: 0.9; }
+        36% { r: 10; opacity: 0; }
       }
-      @keyframes tapRing {
-        0%, 100% { r: 4; opacity: 0; }
-        20% { r: 6; opacity: 0.9; }
-        35% { r: 12; opacity: 0; }
-      }
-      .vstep:nth-child(1) { animation: stepPulse 6s infinite 0s; }
-      .vstep:nth-child(2) { animation: stepPulse 6s infinite 2s; }
-      .vstep:nth-child(3) { animation: stepPulse 6s infinite 4s; }
-      .vstep:nth-child(1) .tap-ring { animation: tapRing 6s infinite 0s; }
-      .vstep:nth-child(2) .tap-ring { animation: tapRing 6s infinite 2s; }
-      .vstep:nth-child(3) .tap-ring { animation: tapRing 6s infinite 4s; }
-    }
-
-    .nav-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 4px;
-      border-top: 1px solid var(--border);
+      .vstep:nth-child(1) .ring { animation: tapPulse 6s infinite 0s; }
+      .vstep:nth-child(2) .ring { animation: tapPulse 6s infinite 2s; }
+      .vstep:nth-child(3) .ring { animation: tapPulse 6s infinite 4s; }
     }
 
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header>
-      <div class="top-row">
-        <h1>Toplu Öğrenci Rehberi (.vcf)</h1>
-        <div class="trust-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-          <span>%100 tarayıcıda işlenir, sunucuya gitmez</span>
-        </div>
+  <header class="topbar">
+    <div class="topbar-row">
+      <button type="button" class="back-btn" id="btnBack" hidden>← Geri</button>
+      <span id="stepBrand" style="font-size:14px;font-weight:600;letter-spacing:-0.02em;">Öğrenci Rehberi</span>
+      <div class="privacy-pill">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>%100 tarayıcıda</span>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- ADIM 1: Yapıştır / Yükle (otomatik geçer) -->
+    <section class="step" id="step1">
+      <div class="head">
+        <h1>Öğrenci listeni yapıştır</h1>
+        <p class="sub">Excel veya Google Sheets'ten kopyalayıp yapıştır — sonraki adıma otomatik geçer.</p>
       </div>
 
-      <nav class="stepper" aria-label="Adımlar">
-        <button type="button" class="step-tab active" data-step="1" id="tab1">
-          <span class="step-dot">1</span><span>Liste Ekle</span>
-        </button>
-        <button type="button" class="step-tab" data-step="2" id="tab2" disabled>
-          <span class="step-dot">2</span><span>Kontrol Et</span>
-        </button>
-        <button type="button" class="step-tab" data-step="3" id="tab3" disabled>
-          <span class="step-dot">3</span><span>Rehbere Aktar</span>
-        </button>
-      </nav>
-    </header>
-
-    <!-- ADIM 1 -->
-    <section class="card" id="panel1" aria-labelledby="s1-title">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title" id="s1-title">Öğrenci listesini yapıştır veya yükle</h2>
-          <p class="card-sub">Excel veya Google Sheets'ten kopyalayıp yapıştır, ya da .csv dosyasını sürükle.</p>
-        </div>
-        <span class="count-pill" id="countPill" hidden>0 öğrenci</span>
-      </div>
-
-      <div class="dropzone" id="dropzone">
+      <div class="paste-wrap" id="dropzone">
         <textarea
           id="rawInput"
           spellcheck="false"
-          aria-label="Öğrenci tablosu yapıştırma alanı"
-          placeholder="Excel veya Google Sheets'ten Ctrl+A, Ctrl+C yapıp buraya Ctrl+V ile yapıştırın..."
+          aria-label="Öğrenci listesi yapıştırma alanı"
+          placeholder="Buraya yapıştır (Ctrl+V) veya .csv dosyasını sürükle..."
         ></textarea>
       </div>
 
-      <div class="row">
+      <div class="inline-actions">
         <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/csv" hidden>
-        <button type="button" id="btnSelectFile">CSV Dosyası Seç</button>
-        <button type="button" id="btnSample">Örnek Veri Yükle</button>
-        <span class="spacer"></span>
-        <button type="button" class="ghost" id="btnClear" hidden>Temizle</button>
-      </div>
-
-      <div class="nav-footer">
-        <span class="card-sub" id="step1Hint">Başlık satırı dahil yapıştırın.</span>
-        <button type="button" class="primary" id="btnToStep2" disabled>Devam Et →</button>
+        <button type="button" class="btn" id="btnSelectFile">CSV Dosyası Seç</button>
+        <button type="button" class="btn subtle" id="btnSample">Örnek Veri Dene</button>
       </div>
     </section>
 
-    <!-- ADIM 2 -->
-    <section class="card" id="panel2" aria-labelledby="s2-title" hidden>
-      <div class="card-head">
-        <div>
-          <h2 class="card-title" id="s2-title">Sütunları kontrol et</h2>
-          <p class="card-sub">Otomatik eşleştirildi. Sağdaki kartta 1. öğrencinin nasıl görüneceğine bak.</p>
-        </div>
-        <span class="count-pill" id="countPill2">0 öğrenci</span>
+    <!-- ADIM 2: İsim & Telefon -->
+    <section class="step" id="step2" hidden>
+      <div class="head">
+        <h2>İsim ve telefonlar</h2>
+        <p class="sub">Otomatik eşleştirildi, kontrol edip devam et.</p>
+        <span class="count-tag" id="countTag"></span>
       </div>
 
-      <div class="step2-grid">
-        <div class="mapping-panel">
-          <div class="fields-grid">
-            <div class="field">
-              <label for="mapFirst">Ad (veya Ad Soyad)</label>
-              <select id="mapFirst"></select>
-            </div>
-            <div class="field">
-              <label for="mapLast">Soyad</label>
-              <select id="mapLast"></select>
-            </div>
-            <div class="field">
-              <label for="mapPhone">Öğrenci Telefonu</label>
-              <select id="mapPhone"></select>
-            </div>
-            <div class="field">
-              <label for="mapParentPhone">Veli Telefonu</label>
-              <select id="mapParentPhone"></select>
-            </div>
-            <div class="field">
-              <label for="mapTc">TC Kimlik No</label>
-              <select id="mapTc"></select>
-            </div>
-            <div class="field">
-              <label for="mapBday">Doğum Tarihi</label>
-              <select id="mapBday"></select>
-            </div>
-            <div class="field full">
-              <label for="mapAddress">Adres</label>
-              <select id="mapAddress"></select>
-            </div>
-            <div class="field full">
-              <label for="orgInput">Kurum / Sınıf Adı</label>
-              <input type="text" id="orgInput" placeholder="Örn: İBKK veya 9-A" autocomplete="organization">
-            </div>
-          </div>
-
-          <div class="checks">
-            <label class="check-label">
-              <input type="checkbox" id="optOrgInName">
-              <span>Kurum/sınıf adını ismin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
-            </label>
-            <label class="check-label">
-              <input type="checkbox" id="optPlus90" checked>
-              <span>Telefonlara otomatik +90 ekle</span>
-            </label>
-            <label class="check-label">
-              <input type="checkbox" id="optTitleCase" checked>
-              <span>İsimlerin sadece baş harfini büyük yap</span>
-            </label>
-          </div>
+      <div class="form-stack">
+        <div class="field">
+          <label for="mapFirst">Ad (veya Ad Soyad)</label>
+          <select id="mapFirst"></select>
+        </div>
+        <div class="field">
+          <label for="mapLast">Soyad</label>
+          <select id="mapLast"></select>
+        </div>
+        <div class="field">
+          <label for="mapPhone">Öğrenci Telefonu</label>
+          <select id="mapPhone"></select>
+        </div>
+        <div class="field">
+          <label for="mapParentPhone">Veli Telefonu</label>
+          <select id="mapParentPhone"></select>
         </div>
 
-        <aside class="preview-shell" aria-label="1. öğrenci rehber kartı önizlemesi">
-          <div class="preview-tag">Rehber Önizlemesi · 1. Öğrenci</div>
-          <div class="ios-header">
-            <div class="ios-avatar" id="prevAvatar">Ö</div>
-            <div class="ios-name" id="prevName">—</div>
-            <div class="ios-org" id="prevOrg" hidden></div>
-          </div>
-          <div class="ios-rows" id="prevRows"></div>
-        </aside>
+        <div class="toggle-list">
+          <label class="toggle">
+            <input type="checkbox" id="optPlus90" checked>
+            <span>Telefonlara otomatik +90 ekle</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="optTitleCase" checked>
+            <span>İsimlerin sadece baş harfini büyük yap</span>
+          </label>
+        </div>
       </div>
 
-      <div class="nav-footer">
-        <button type="button" class="ghost" id="btnBackTo1">← Geri</button>
-        <button type="button" class="primary" id="btnToStep3">Devam Et →</button>
-      </div>
+      <button type="button" class="btn primary" id="btnTo3">Devam Et</button>
     </section>
 
-    <!-- ADIM 3 -->
-    <section class="card" id="panel3" aria-labelledby="s3-title" hidden>
-      <div class="card-head">
-        <div>
-          <h2 class="card-title" id="s3-title">Rehbere aktar</h2>
-          <p class="card-sub" id="step3Sub">Tek dokunuşla iOS ve Android uyumlu rehber dosyanı al.</p>
-        </div>
-        <span class="count-pill" id="countPill3">0 öğrenci</span>
+    <!-- ADIM 3: Kurum & Ek Bilgiler -->
+    <section class="step" id="step3" hidden>
+      <div class="head">
+        <h2>Kurum ve ek bilgiler</h2>
+        <p class="sub">İsteğe bağlı — boş bırakıp direkt geçebilirsin.</p>
       </div>
 
-      <div class="warn-note" id="warnNote" role="status" hidden></div>
+      <div class="form-stack">
+        <div class="field">
+          <label for="orgInput">Kurum / Sınıf Adı</label>
+          <input type="text" id="orgInput" placeholder="Örn: İBKK veya 9-A" autocomplete="organization">
+        </div>
 
-      <button type="button" class="primary full" id="btnAction">
+        <label class="toggle">
+          <input type="checkbox" id="optOrgInName">
+          <span>İsmin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
+        </label>
+
+        <div class="field">
+          <label for="mapTc">TC Kimlik No</label>
+          <select id="mapTc"></select>
+        </div>
+        <div class="field">
+          <label for="mapBday">Doğum Tarihi</label>
+          <select id="mapBday"></select>
+        </div>
+        <div class="field">
+          <label for="mapAddress">Adres</label>
+          <select id="mapAddress"></select>
+        </div>
+      </div>
+
+      <button type="button" class="btn primary" id="btnTo4">Önizle ve Hazırla</button>
+    </section>
+
+    <!-- ADIM 4: Önizle & İndir -->
+    <section class="step" id="step4" hidden>
+      <div class="head">
+        <h2>Rehberin hazır</h2>
+        <p class="sub" id="readySub">1. öğrencinin telefonunda nasıl görüneceği:</p>
+      </div>
+
+      <div class="contact-preview" aria-label="1. öğrenci rehber önizlemesi">
+        <div class="cp-head">
+          <div class="cp-avatar" id="prevAvatar">Ö</div>
+          <div>
+            <div class="cp-name" id="prevName">—</div>
+            <div class="cp-org" id="prevOrg" hidden></div>
+          </div>
+        </div>
+        <div class="cp-list" id="prevRows"></div>
+      </div>
+
+      <div class="warn" id="warnNote" role="status" hidden></div>
+
+      <button type="button" class="btn primary" id="btnDownload">
         Rehber Dosyasını (.vcf) İndir
       </button>
 
-      <div class="status-note" id="statusNote" role="status" aria-live="polite" hidden></div>
+      <div class="done-msg" id="doneMsg" role="status" aria-live="polite" hidden>
+        Dosya indi. Aşağıdaki adımla telefona ekle.
+      </div>
 
-      <!-- Animasyonlu Görsel Rehber -->
-      <div class="guide-box">
-        <div class="guide-head">
-          <span class="guide-title">Telefona nasıl eklenir?</span>
-          <div class="os-switch" role="tablist" aria-label="Telefon türü">
-            <button type="button" class="os-btn active" id="osIos" role="tab" aria-selected="true">iPhone</button>
-            <button type="button" class="os-btn" id="osAndroid" role="tab" aria-selected="false">Android</button>
+      <!-- Minimal Animasyonlu Görsel Rehber -->
+      <div class="guide">
+        <div class="guide-bar">
+          <span class="guide-label">Telefona nasıl eklenir?</span>
+          <div class="os-tabs" role="tablist">
+            <button type="button" class="os-tab active" id="osIos" role="tab" aria-selected="true">iPhone</button>
+            <button type="button" class="os-tab" id="osAndroid" role="tab" aria-selected="false">Android</button>
           </div>
         </div>
 
-        <!-- iPhone Görsel Akışı -->
-        <div class="visual-steps" id="guideIos">
+        <div class="vsteps" id="guideIos">
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="20" y="18" width="90" height="38" rx="9" fill="#18181c" stroke="rgba(255,255,255,0.2)"/>
-              <rect x="30" y="30" width="70" height="14" rx="5" fill="#fafafa"/>
-              <circle cx="65" cy="37" r="4" fill="#38bdf8"/>
-              <circle class="tap-ring" cx="65" cy="37" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <path d="M48 18v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>1.</strong> Yukarıdaki butona dokun</div>
+            <div class="vstep-txt"><strong>1.</strong> İndir ve dosyayı aç</div>
           </div>
-
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
-              <rect x="26" y="24" width="22" height="22" rx="6" fill="#27272a"/>
-              <rect x="54" y="24" width="22" height="22" rx="6" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8"/>
-              <circle cx="65" cy="32" r="3.5" fill="#38bdf8"/>
-              <path d="M59 41c1.2-2.5 10.8-2.5 12 0" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
-              <rect x="82" y="24" width="22" height="22" rx="6" fill="#27272a"/>
-              <circle class="tap-ring" cx="65" cy="35" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <path d="M48 31V18m0 0l-4.5 4.5M48 18l4.5 4.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="38" y="25" width="20" height="12" rx="3" stroke="#38bdf8" stroke-width="1.4"/>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>2.</strong> Paylaş menüsünden <strong>Kişiler</strong>'i seç</div>
+            <div class="vstep-txt"><strong>2.</strong> Paylaş → <strong>Kişiler</strong></div>
           </div>
-
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
-              <rect x="28" y="20" width="74" height="8" rx="4" fill="#27272a"/>
-              <rect x="28" y="34" width="74" height="20" rx="6" fill="#34d399" fill-opacity="0.2" stroke="#34d399"/>
-              <path d="M58 44l4 4 9-9" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="tap-ring" cx="65" cy="44" r="6" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <path d="M40 27l5.5 5.5L57 21" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>3.</strong> <strong>"Tüm Kişileri Ekle"</strong>ye dokun</div>
+            <div class="vstep-txt"><strong>3.</strong> <strong>Tüm Kişileri Ekle</strong></div>
           </div>
         </div>
 
-        <!-- Android Görsel Akışı -->
-        <div class="visual-steps" id="guideAndroid" hidden>
+        <div class="vsteps" id="guideAndroid" hidden>
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="20" y="14" width="90" height="48" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
-              <path d="M65 24v18m0 0l-6-6m6 6l6-6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="50" y1="50" x2="80" y2="50" stroke="#71717a" stroke-width="2" stroke-linecap="round"/>
-              <circle class="tap-ring" cx="65" cy="36" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <path d="M48 18v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>1.</strong> <code>.vcf</code> dosyasını indir</div>
+            <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
           </div>
-
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="18" y="14" width="94" height="48" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
-              <rect x="28" y="24" width="74" height="28" rx="7" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8"/>
-              <text x="65" y="42" text-anchor="middle" fill="#fafafa" font-size="11" font-family="monospace">.vcf</text>
-              <circle class="tap-ring" cx="65" cy="38" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <text x="48" y="31" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">.vcf</text>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>2.</strong> İnen dosyaya dokun, <strong>Kişiler</strong> ile aç</div>
+            <div class="vstep-txt"><strong>2.</strong> Dosyaya dokun</div>
           </div>
-
           <div class="vstep">
-            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
-              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
-              <rect x="28" y="20" width="74" height="8" rx="4" fill="#27272a"/>
-              <rect x="28" y="34" width="74" height="20" rx="6" fill="#34d399" fill-opacity="0.2" stroke="#34d399"/>
-              <path d="M58 44l4 4 9-9" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="tap-ring" cx="65" cy="44" r="6" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
+              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
+              <path d="M40 27l5.5 5.5L57 21" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="ring" cx="48" cy="27" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
             </svg>
-            <div class="vstep-label"><strong>3.</strong> Hesabı seçip <strong>İçe Aktar</strong>'a dokun</div>
+            <div class="vstep-txt"><strong>3.</strong> <strong>Kişiler</strong> ile ekle</div>
           </div>
         </div>
       </div>
 
-      <div class="nav-footer">
-        <button type="button" class="ghost" id="btnBackTo2">← Düzenle</button>
-        <button type="button" class="ghost" id="btnRestart">Yeni Liste</button>
-      </div>
+      <button type="button" class="btn subtle" id="btnRestart">Yeni liste yükle</button>
     </section>
   </main>
 
@@ -807,23 +650,16 @@
       const $ = (id) => document.getElementById(id);
 
       const els = {
-        tabs: [ $('tab1'), $('tab2'), $('tab3') ],
-        panels: [ $('panel1'), $('panel2'), $('panel3') ],
+        steps: [ $('step1'), $('step2'), $('step3'), $('step4') ],
+        btnBack: $('btnBack'),
+        stepBrand: $('stepBrand'),
+        progressFill: $('progressFill'),
         dropzone: $('dropzone'),
         rawInput: $('rawInput'),
         fileInput: $('fileInput'),
         btnSelectFile: $('btnSelectFile'),
         btnSample: $('btnSample'),
-        btnClear: $('btnClear'),
-        countPill: $('countPill'),
-        countPill2: $('countPill2'),
-        countPill3: $('countPill3'),
-        step1Hint: $('step1Hint'),
-        btnToStep2: $('btnToStep2'),
-        btnBackTo1: $('btnBackTo1'),
-        btnToStep3: $('btnToStep3'),
-        btnBackTo2: $('btnBackTo2'),
-        btnRestart: $('btnRestart'),
+        countTag: $('countTag'),
         mapFirst: $('mapFirst'),
         mapLast: $('mapLast'),
         mapPhone: $('mapPhone'),
@@ -835,45 +671,37 @@
         optOrgInName: $('optOrgInName'),
         optPlus90: $('optPlus90'),
         optTitleCase: $('optTitleCase'),
+        btnTo3: $('btnTo3'),
+        btnTo4: $('btnTo4'),
         prevAvatar: $('prevAvatar'),
         prevName: $('prevName'),
         prevOrg: $('prevOrg'),
         prevRows: $('prevRows'),
-        step3Sub: $('step3Sub'),
         warnNote: $('warnNote'),
-        btnAction: $('btnAction'),
-        statusNote: $('statusNote'),
+        btnDownload: $('btnDownload'),
+        doneMsg: $('doneMsg'),
         osIos: $('osIos'),
         osAndroid: $('osAndroid'),
         guideIos: $('guideIos'),
         guideAndroid: $('guideAndroid'),
+        btnRestart: $('btnRestart'),
       };
 
-      const SPLIT_SENTINEL = '__split__';
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const SPLIT = '__split__';
       const isAndroid = /Android/i.test(navigator.userAgent);
-
       let state = { step: 1, headers: [], rows: [] };
 
-      // --- Step Navigation ---
       function goStep(n) {
-        const hasData = state.rows.length > 0;
-        if (n > 1 && !hasData) return;
         state.step = n;
-
-        els.panels.forEach((p, i) => { p.hidden = i + 1 !== n; });
-        els.tabs.forEach((t, i) => {
-          const idx = i + 1;
-          t.disabled = idx > 1 && !hasData;
-          t.classList.toggle('active', idx === n);
-          t.classList.toggle('done', idx < n && hasData);
-        });
-        els.statusNote.hidden = true;
+        els.steps.forEach((s, i) => { s.hidden = i + 1 !== n; });
+        els.btnBack.hidden = n === 1;
+        els.stepBrand.hidden = n !== 1;
+        els.progressFill.style.width = `${n * 25}%`;
+        els.doneMsg.hidden = true;
+        if (n === 4) renderPreview();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // --- OS Guide Switch ---
       function setGuideOS(os) {
         const ios = os === 'ios';
         els.osIos.classList.toggle('active', ios);
@@ -889,17 +717,17 @@
       function detectDelimiter(text) {
         const sample = text.split(/\r?\n/).filter((l) => l.trim()).slice(0, 6);
         let best = '\t', bestScore = -1;
-        for (const delim of ['\t', ';', ',']) {
+        for (const d of ['\t', ';', ',']) {
           let inQ = false;
-          const total = sample.reduce((sum, line) => {
+          const score = sample.reduce((sum, line) => {
             let c = 0;
             for (const ch of line) {
               if (ch === '"') inQ = !inQ;
-              else if (ch === delim && !inQ) c++;
+              else if (ch === d && !inQ) c++;
             }
             return sum + c;
           }, 0);
-          if (total > bestScore) { bestScore = total; best = delim; }
+          if (score > bestScore) { bestScore = score; best = d; }
         }
         return best;
       }
@@ -930,18 +758,18 @@
         return rows.filter((r) => r.some((cell) => cell !== ''));
       }
 
-      // --- Smart Header Mapping ---
-      function normHeader(str) {
-        return str.toLocaleLowerCase('tr-TR').normalize('NFD')
+      // --- Smart Column Mapping ---
+      function normHeader(s) {
+        return s.toLocaleLowerCase('tr-TR').normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
           .replace(/[^a-z0-9]+/g, ' ').trim();
       }
 
-      function autoMapColumns(headers) {
+      function autoMap(headers) {
         const norm = headers.map(normHeader);
         const used = new Set();
-        const pick = (patterns) => {
-          for (const rx of patterns) {
+        const pick = (rxs) => {
+          for (const rx of rxs) {
             const idx = norm.findIndex((h, i) => !used.has(i) && rx.test(h));
             if (idx !== -1) { used.add(idx); return String(idx); }
           }
@@ -956,13 +784,13 @@
         if (combinedIdx !== -1) {
           used.add(combinedIdx);
           first = String(combinedIdx);
-          last = SPLIT_SENTINEL;
+          last = SPLIT;
         } else {
           first = pick([/\b(ogrenci\s*adi?|adi|ad|isim)\b/]);
           last = pick([/\b(soyadi|soyad|soyisim)\b/]);
           if (first !== '' && last === '') {
             const vals = state.rows.slice(0, 5).map((r) => r[Number(first)] || '').filter(Boolean);
-            if (vals.length && vals.every((v) => v.includes(' '))) last = SPLIT_SENTINEL;
+            if (vals.length && vals.every((v) => v.includes(' '))) last = SPLIT;
           }
         }
 
@@ -986,18 +814,18 @@
       }
 
       function normalizePhone(raw, addPlus90) {
-        const trimmed = (raw || '').trim();
-        if (!trimmed) return '';
-        if (!addPlus90) return trimmed;
-        const cleaned = trimmed.replace(/[\s\-().]/g, '');
+        const t = (raw || '').trim();
+        if (!t) return '';
+        if (!addPlus90) return t;
+        const cleaned = t.replace(/[\s\-().]/g, '');
         if (/^\+/.test(cleaned)) return '+' + cleaned.slice(1).replace(/\D/g, '');
-        const digits = cleaned.replace(/\D/g, '');
-        if (!digits) return '';
-        if (digits.startsWith('0090') && digits.length === 14) return '+' + digits.slice(2);
-        if (digits.startsWith('90') && digits.length === 12) return '+' + digits;
-        if (digits.startsWith('0') && digits.length === 11) return '+90' + digits.slice(1);
-        if (digits.length === 10 && /^[2-5]/.test(digits)) return '+90' + digits;
-        return digits;
+        const d = cleaned.replace(/\D/g, '');
+        if (!d) return '';
+        if (d.startsWith('0090') && d.length === 14) return '+' + d.slice(2);
+        if (d.startsWith('90') && d.length === 12) return '+' + d;
+        if (d.startsWith('0') && d.length === 11) return '+90' + d.slice(1);
+        if (d.length === 10 && /^[2-5]/.test(d)) return '+90' + d;
+        return d;
       }
 
       function normalizeDate(raw) {
@@ -1013,8 +841,8 @@
         return '';
       }
 
-      function escapeVCard(val) {
-        return String(val).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+      function escapeVCard(v) {
+        return String(v).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
       }
 
       function splitFullName(full) {
@@ -1026,24 +854,18 @@
 
       // --- Contacts & vCard 3.0 ---
       function getContacts() {
-        const idxFirst = els.mapFirst.value;
-        const idxLast = els.mapLast.value;
-        const idxPhone = els.mapPhone.value;
-        const idxParent = els.mapParentPhone.value;
-        const idxTc = els.mapTc.value;
-        const idxBday = els.mapBday.value;
-        const idxAddr = els.mapAddress.value;
-
         const org = els.orgInput.value.trim();
         const orgInName = els.optOrgInName.checked;
         const plus90 = els.optPlus90.checked;
         const titleCase = els.optTitleCase.checked;
+        const idxFirst = els.mapFirst.value;
+        const idxLast = els.mapLast.value;
 
-        const contacts = [];
+        const out = [];
         for (const row of state.rows) {
-          const get = (i) => (i !== '' && i !== SPLIT_SENTINEL ? (row[Number(i)] || '').trim() : '');
+          const get = (i) => (i !== '' && i !== SPLIT ? (row[Number(i)] || '').trim() : '');
           let firstName = get(idxFirst), lastName = '';
-          if (idxLast === SPLIT_SENTINEL) {
+          if (idxLast === SPLIT) {
             const sp = splitFullName(firstName);
             firstName = sp.first; lastName = sp.last;
           } else {
@@ -1061,26 +883,26 @@
             else if (firstName) firstName = `${firstName} (${org})`;
           }
 
-          const phone = normalizePhone(get(idxPhone), plus90);
-          const parentPhone = normalizePhone(get(idxParent), plus90);
-          const tc = get(idxTc);
-          const bday = normalizeDate(get(idxBday));
-          const address = get(idxAddr);
+          const phone = normalizePhone(get(els.mapPhone.value), plus90);
+          const parentPhone = normalizePhone(get(els.mapParentPhone.value), plus90);
+          const tc = get(els.mapTc.value);
+          const bday = normalizeDate(get(els.mapBday.value));
+          const address = get(els.mapAddress.value);
           const fullName = [firstName, lastName].filter(Boolean).join(' ');
           if (!fullName && !phone && !parentPhone) continue;
 
-          const noteParts = [];
-          if (tc) noteParts.push(`TC: ${tc}`);
-          if (parentPhone) noteParts.push(`Veli: ${parentPhone}`);
+          const notes = [];
+          if (tc) notes.push(`TC: ${tc}`);
+          if (parentPhone) notes.push(`Veli: ${parentPhone}`);
 
-          contacts.push({
+          out.push({
             firstName, lastName, rawFirst, rawLast,
             fullName: fullName || phone || parentPhone,
             org, phone, parentPhone, tc, bday, address,
-            note: noteParts.join(' | '),
+            note: notes.join(' | '),
           });
         }
-        return contacts;
+        return out;
       }
 
       function buildVCard(contacts) {
@@ -1105,11 +927,10 @@
         }).join('\r\n') + '\r\n';
       }
 
-      // --- Render ---
       function populateSelect(el, headers, extras = []) {
         el.innerHTML = '';
         const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); };
-        add('', '— Seçilmedi —');
+        add('', '— Yok —');
         extras.forEach((x) => add(x.value, x.label));
         headers.forEach((h, i) => add(String(i), h || `Sütun ${i + 1}`));
       }
@@ -1117,35 +938,16 @@
       function renderPreview() {
         const contacts = getContacts();
         const count = contacts.length;
-        const label = `${count} öğrenci`;
 
-        els.countPill.textContent = label;
-        els.countPill.hidden = count === 0;
-        els.countPill2.textContent = label;
-        els.countPill3.textContent = label;
-
-        els.btnToStep2.disabled = count === 0;
-        els.btnToStep3.disabled = count === 0;
-        els.btnAction.disabled = count === 0;
-
-        els.step1Hint.textContent = count > 0
-          ? `${count} öğrenci hazır. Devam edip sütunları kontrol edin.`
-          : 'Başlık satırı dahil yapıştırın.';
-
-        if (isIOS && typeof navigator.share === 'function') {
-          els.btnAction.textContent = `Rehbere Aktar (${count} kişi)`;
-          els.step3Sub.textContent = 'Butona dokununca iOS Paylaş menüsü açılır — "Kişiler"i seçmen yeterli.';
-        } else {
-          els.btnAction.textContent = `Rehber Dosyasını (.vcf) İndir (${count} kişi)`;
-          els.step3Sub.textContent = 'İnen .vcf dosyasını telefonda açıp kişileri tek seferde ekle.';
-        }
+        els.btnDownload.disabled = count === 0;
+        els.btnDownload.textContent = `Rehber Dosyasını (.vcf) İndir (${count} kişi)`;
 
         const noPhone = contacts.filter((c) => !c.phone && !c.parentPhone).length;
-        const noStudentPhone = contacts.filter((c) => !c.phone && c.parentPhone).length;
+        const noStudent = contacts.filter((c) => !c.phone && c.parentPhone).length;
         const warns = [];
-        if (noPhone > 0) warns.push(`${noPhone} öğrencide hiç telefon numarası yok`);
-        if (noStudentPhone > 0) warns.push(`${noStudentPhone} öğrencide öğrenci telefonu boş (sadece veli telefonu var)`);
-        els.warnNote.textContent = warns.length ? `⚠ ${warns.join(' · ')}.` : '';
+        if (noPhone > 0) warns.push(`${noPhone} öğrencide hiç telefon yok`);
+        if (noStudent > 0) warns.push(`${noStudent} öğrencide öğrenci telefonu boş`);
+        els.warnNote.textContent = warns.length ? `⚠ ${warns.join(' · ')}` : '';
         els.warnNote.hidden = warns.length === 0;
 
         const first = contacts[0];
@@ -1153,7 +955,7 @@
           els.prevAvatar.textContent = '?';
           els.prevName.textContent = 'Kişi bulunamadı';
           els.prevOrg.hidden = true;
-          els.prevRows.innerHTML = '<div class="ios-empty">En az bir sütun eşleştirin.</div>';
+          els.prevRows.innerHTML = '';
           return;
         }
 
@@ -1166,59 +968,43 @@
         els.prevOrg.hidden = !first.org;
 
         const rows = [];
-        if (first.phone) rows.push({ label: 'cep', val: first.phone, phone: true });
-        if (first.parentPhone) rows.push({ label: 'Veli', val: first.parentPhone, phone: true });
-        if (first.bday) rows.push({ label: 'doğum günü', val: first.bday });
-        if (first.address) rows.push({ label: 'adres', val: first.address });
-        if (first.note) rows.push({ label: 'Notlar', val: first.note });
+        if (first.phone) rows.push({ k: 'cep', v: first.phone, phone: true });
+        if (first.parentPhone) rows.push({ k: 'Veli', v: first.parentPhone, phone: true });
+        if (first.bday) rows.push({ k: 'Doğum', v: first.bday });
+        if (first.address) rows.push({ k: 'Adres', v: first.address });
+        if (first.note) rows.push({ k: 'Notlar', v: first.note });
 
         els.prevRows.innerHTML = '';
-        if (!rows.length) {
-          els.prevRows.innerHTML = '<div class="ios-empty">Ek bilgi yok.</div>';
-          return;
-        }
         for (const r of rows) {
-          const div = document.createElement('div');
-          div.className = 'ios-row';
-          const lbl = document.createElement('div');
-          lbl.className = 'ios-row-label';
-          lbl.textContent = r.label;
-          const val = document.createElement('div');
-          val.className = 'ios-row-val' + (r.phone ? ' phone' : '');
-          val.textContent = r.val;
-          div.append(lbl, val);
-          els.prevRows.appendChild(div);
+          const item = document.createElement('div');
+          item.className = 'cp-item';
+          const k = document.createElement('span');
+          k.className = 'cp-k';
+          k.textContent = r.k;
+          const v = document.createElement('span');
+          v.className = 'cp-v' + (r.phone ? ' phone' : '');
+          v.textContent = r.v;
+          item.append(k, v);
+          els.prevRows.appendChild(item);
         }
       }
 
-      function handleRawData(text) {
-        els.statusNote.hidden = true;
-        els.btnClear.hidden = !text.trim();
-
+      function loadData(text, autoAdvance = true) {
         const table = parseDelimited(text);
-        if (table.length < 2) {
-          state.headers = [];
-          state.rows = [];
-          els.tabs[1].disabled = true;
-          els.tabs[2].disabled = true;
-          renderPreview();
-          return;
-        }
+        if (table.length < 2) return;
 
         state.headers = table[0];
         state.rows = table.slice(1);
-        els.tabs[1].disabled = false;
-        els.tabs[2].disabled = false;
 
         populateSelect(els.mapFirst, state.headers);
-        populateSelect(els.mapLast, state.headers, [{ value: SPLIT_SENTINEL, label: '⇄ Ad sütunundan ayır (Birleşik)' }]);
+        populateSelect(els.mapLast, state.headers, [{ value: SPLIT, label: '⇄ Ad sütunundan ayır (Birleşik)' }]);
         populateSelect(els.mapPhone, state.headers);
         populateSelect(els.mapParentPhone, state.headers);
         populateSelect(els.mapTc, state.headers);
         populateSelect(els.mapBday, state.headers);
         populateSelect(els.mapAddress, state.headers);
 
-        const g = autoMapColumns(state.headers);
+        const g = autoMap(state.headers);
         els.mapFirst.value = g.first;
         els.mapLast.value = g.last;
         els.mapPhone.value = g.phone;
@@ -1227,7 +1013,8 @@
         els.mapBday.value = g.bday;
         els.mapAddress.value = g.address;
 
-        renderPreview();
+        els.countTag.textContent = `${state.rows.length} öğrenci algılandı`;
+        if (autoAdvance) goStep(2);
       }
 
       async function readCsvFile(file) {
@@ -1237,41 +1024,34 @@
         try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
         catch { text = new TextDecoder('windows-1254').decode(buf); }
         els.rawInput.value = text;
-        handleRawData(text);
-      }
-
-      function triggerDownload(vcf) {
-        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ogrenciler_rehber.vcf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        els.statusNote.textContent = isIOS
-          ? 'Dosya indi. Açılan ekranda Paylaş → Kişiler → Tüm Kişileri Ekle yolunu izleyin.'
-          : 'Dosya indi. Telefonda açıp kişileri tek seferde ekleyebilirsiniz.';
-        els.statusNote.hidden = false;
+        loadData(text, true);
       }
 
       // --- Events ---
-      els.tabs.forEach((t) => t.addEventListener('click', () => goStep(Number(t.dataset.step))));
-      els.btnToStep2.addEventListener('click', () => goStep(2));
-      els.btnBackTo1.addEventListener('click', () => goStep(1));
-      els.btnToStep3.addEventListener('click', () => goStep(3));
-      els.btnBackTo2.addEventListener('click', () => goStep(2));
+      els.btnBack.addEventListener('click', () => {
+        if (state.step > 1) goStep(state.step - 1);
+      });
+
+      els.btnTo3.addEventListener('click', () => goStep(3));
+      els.btnTo4.addEventListener('click', () => goStep(4));
       els.btnRestart.addEventListener('click', () => {
         els.rawInput.value = '';
-        handleRawData('');
+        state = { step: 1, headers: [], rows: [] };
         goStep(1);
+        els.rawInput.focus();
       });
 
       els.osIos.addEventListener('click', () => setGuideOS('ios'));
       els.osAndroid.addEventListener('click', () => setGuideOS('android'));
 
-      els.rawInput.addEventListener('input', () => handleRawData(els.rawInput.value));
+      // Auto-advance immediately on paste
+      els.rawInput.addEventListener('paste', () => {
+        setTimeout(() => loadData(els.rawInput.value, true), 20);
+      });
+      els.rawInput.addEventListener('input', () => {
+        if (els.rawInput.value.includes('\n')) loadData(els.rawInput.value, true);
+      });
+
       els.btnSelectFile.addEventListener('click', () => els.fileInput.click());
       els.fileInput.addEventListener('change', (e) => { readCsvFile(e.target.files[0]); els.fileInput.value = ''; });
 
@@ -1288,45 +1068,23 @@
         ].join('\n');
         els.rawInput.value = sample;
         if (!els.orgInput.value) els.orgInput.value = 'İBKK';
-        handleRawData(sample);
+        loadData(sample, true);
       });
 
-      els.btnClear.addEventListener('click', () => {
-        els.rawInput.value = '';
-        handleRawData('');
-        els.rawInput.focus();
-      });
-
-      [
-        els.mapFirst, els.mapLast, els.mapPhone, els.mapParentPhone,
-        els.mapTc, els.mapBday, els.mapAddress, els.orgInput,
-        els.optOrgInName, els.optPlus90, els.optTitleCase,
-      ].forEach((el) => {
-        el.addEventListener('input', renderPreview);
-        el.addEventListener('change', renderPreview);
-      });
-
-      els.btnAction.addEventListener('click', async () => {
+      els.btnDownload.addEventListener('click', () => {
         const contacts = getContacts();
         if (!contacts.length) return;
         const vcf = buildVCard(contacts);
-
-        // iOS: Web Share API ile doğrudan Paylaş menüsünü aç (Quick Look engelini atla)
-        if (isIOS && typeof navigator.share === 'function') {
-          try {
-            const file = new File([vcf], 'ogrenciler_rehber.vcf', { type: 'text/vcard' });
-            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'Öğrenci Rehberi' });
-              els.statusNote.textContent = 'Paylaş menüsünden "Kişiler" → "Tüm Kişileri Ekle" seçtiyseniz işlem tamam.';
-              els.statusNote.hidden = false;
-              return;
-            }
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-
-        triggerDownload(vcf);
+        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ogrenciler_rehber.vcf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        els.doneMsg.hidden = false;
       });
     })();
   </script>
