@@ -333,34 +333,100 @@
       perspective: 1000px;
       display: flex;
       justify-content: center;
+      position: sticky;
+      top: 72px;
+      align-self: start;
     }
 
     .phone-3d {
       width: 100%;
       max-width: 280px;
-      background: linear-gradient(160deg, #1a1a1f 0%, #0d0d10 100%);
+      background: linear-gradient(165deg, #1c1c22 0%, #0d0d10 100%);
       border-radius: 36px;
       padding: 14px 14px 18px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow:
         -14px 22px 48px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transform: rotateY(-8deg) rotateX(3deg);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.3s ease;
       display: grid;
-      gap: 12px;
+      gap: 11px;
     }
 
     .phone-3d:hover {
       transform: rotateY(0deg) rotateX(0deg);
     }
 
+    .phone-expand-hint { display: none; }
+
     @media (max-width: 760px) {
-      .phone-3d {
-        max-width: 100%;
-        transform: none;
-        border-radius: 26px;
+      .workspace {
+        padding-bottom: 210px;
       }
+
+      .phone-stage {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 40;
+        padding: 0 14px;
+        pointer-events: none;
+      }
+
+      .phone-3d {
+        pointer-events: auto;
+        max-width: 400px;
+        transform: none;
+        border-radius: 28px 28px 0 0;
+        border-bottom: 0;
+        padding: 10px 16px 16px;
+        gap: 8px;
+        max-height: 185px;
+        overflow: hidden;
+        cursor: pointer;
+        box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .phone-3d.expanded {
+        max-height: 72dvh;
+        overflow-y: auto;
+      }
+
+      .phone-notch {
+        width: 40px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .phone-top {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-align: left;
+        padding-top: 0;
+      }
+
+      .phone-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+
+      .phone-name { font-size: 15px; }
+
+      .phone-rows {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .phone-row.wide { grid-column: 1 / -1; }
+      .phone-row { padding: 6px 10px; border-radius: 10px; }
+      .phone-k { font-size: 10px; }
+      .phone-v { font-size: 12.5px; }
     }
 
     .phone-notch {
@@ -695,12 +761,14 @@
 
       <!-- Canlı 3D Telefon Kartı (Adım 2, 3, 4'te sürekli görünür) -->
       <aside class="phone-stage" aria-label="Canlı 1. öğrenci rehber kartı">
-        <div class="phone-3d">
+        <div class="phone-3d" id="phoneCard" title="Genişletmek için dokun">
           <div class="phone-notch" aria-hidden="true"></div>
           <div class="phone-top">
             <div class="phone-avatar" id="prevAvatar">Ö</div>
-            <div class="phone-name" id="prevName">—</div>
-            <div class="phone-org" id="prevOrg" hidden></div>
+            <div>
+              <div class="phone-name" id="prevName">—</div>
+              <div class="phone-org" id="prevOrg" hidden></div>
+            </div>
           </div>
           <div class="phone-rows" id="prevRows"></div>
         </div>
@@ -747,6 +815,7 @@
         prevName: $('prevName'),
         prevOrg: $('prevOrg'),
         prevRows: $('prevRows'),
+        phoneCard: $('phoneCard'),
         warnNote: $('warnNote'),
         btnDownload: $('btnDownload'),
         doneMsg: $('doneMsg'),
@@ -995,9 +1064,9 @@
             `FN:${escapeVCard(c.fullName)}`,
           ];
           if (c.org) lines.push(`ORG:${escapeVCard(c.org)};`);
-          if (c.phone) lines.push(`TEL;TYPE=CELL,VOICE:${c.phone}`);
+          if (c.phone) lines.push(`TEL;type=CELL;type=VOICE:${c.phone}`);
           if (c.parentPhone) {
-            lines.push(`item1.TEL;TYPE=CELL,VOICE:${c.parentPhone}`);
+            lines.push(`item1.TEL;type=CELL;type=VOICE:${c.parentPhone}`);
             lines.push('item1.X-ABLabel:Veli');
           }
           if (c.bday) lines.push(`BDAY:${c.bday}`);
@@ -1049,16 +1118,16 @@
         els.prevOrg.hidden = !first.org;
 
         const rows = [];
-        if (first.phone) rows.push({ k: 'cep', v: first.phone, tel: true });
+        if (first.phone) rows.push({ k: 'Öğrenci', v: first.phone, tel: true });
         if (first.parentPhone) rows.push({ k: 'Veli', v: first.parentPhone, tel: true });
-        if (first.bday) rows.push({ k: 'Doğum', v: first.bday });
-        if (first.address) rows.push({ k: 'Adres', v: first.address });
-        if (first.note) rows.push({ k: 'Notlar', v: first.note });
+        if (first.bday) rows.push({ k: 'Doğum', v: first.bday, wide: true });
+        if (first.address) rows.push({ k: 'Adres', v: first.address, wide: true });
+        if (first.note) rows.push({ k: 'Notlar', v: first.note, wide: true });
 
         els.prevRows.innerHTML = '';
         for (const r of rows) {
           const item = document.createElement('div');
-          item.className = 'phone-row';
+          item.className = 'phone-row' + (r.wide ? ' wide' : '');
           const k = document.createElement('span');
           k.className = 'phone-k';
           k.textContent = r.k;
@@ -1105,6 +1174,7 @@
 
       // --- Events ---
       els.btnBack.addEventListener('click', () => { if (state.step > 1) goStep(state.step - 1); });
+      els.phoneCard.addEventListener('click', () => els.phoneCard.classList.toggle('expanded'));
       els.btnToggleSplit.addEventListener('click', () => setNameMode(!state.combinedName));
       els.btnTo3.addEventListener('click', () => goStep(3));
       els.btnTo4.addEventListener('click', () => goStep(4));
