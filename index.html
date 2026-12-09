@@ -23,7 +23,7 @@
       --amber: #fbbf24;
       --amber-bg: rgba(251, 191, 36, 0.08);
       --amber-border: rgba(251, 191, 36, 0.24);
-      --radius: 14px;
+      --radius: 16px;
       --radius-sm: 10px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
       --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -41,17 +41,16 @@
       font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
     }
 
     body {
       min-height: 100dvh;
-      padding: clamp(20px, 4vw, 44px) 16px 64px;
-      background-image: radial-gradient(60% 40% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 70%);
+      padding: clamp(20px, 4vw, 40px) 16px 56px;
+      background-image: radial-gradient(60% 35% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 70%);
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 780px;
       margin: 0 auto;
       display: grid;
       gap: 20px;
@@ -60,10 +59,10 @@
     /* Header */
     header {
       display: grid;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .title-row {
+    .top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -73,99 +72,95 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
       font-weight: 650;
       letter-spacing: -0.03em;
-      color: var(--text);
     }
 
     .trust-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
+      gap: 6px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: var(--green-bg);
       border: 1px solid var(--green-border);
       color: var(--green);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
-      width: fit-content;
     }
 
-    .trust-badge svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
+    .trust-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    /* Stepper */
+    nav.stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    /* Collapsible How-to */
-    details.howto {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-    }
-
-    details.howto summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 10px 14px;
+    .step-tab {
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--muted);
-      font-weight: 500;
-      user-select: none;
-      transition: color 0.15s ease;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      font-size: 0.84rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
     }
 
-    details.howto summary::-webkit-details-marker { display: none; }
+    .step-tab:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-    details.howto summary::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-right: 1.6px solid currentColor;
-      border-bottom: 1.6px solid currentColor;
-      transform: rotate(-45deg);
-      margin-left: 2px;
+    .step-tab.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .step-tab.done {
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-family: var(--mono);
+      background: rgba(255, 255, 255, 0.05);
       flex-shrink: 0;
     }
 
-    details.howto[open] summary { color: var(--text); }
-    details.howto[open] summary::before { transform: rotate(45deg); }
-    details.howto summary:hover { color: var(--text); }
-
-    @media (prefers-reduced-motion: no-preference) {
-      details.howto summary::before { transition: transform 0.18s ease; }
-      details.howto::details-content {
-        interpolate-size: allow-keywords;
-        overflow: clip;
-        contain: layout;
-        transition: block-size 0.22s ease, content-visibility 0.22s ease allow-discrete;
-      }
-      details.howto:not([open])::details-content { block-size: 0; }
+    .step-tab.active .step-dot {
+      background: var(--text);
+      color: #09090b;
+      font-weight: 700;
     }
 
-    .howto-list {
-      margin: 0;
-      padding: 0 14px 12px 32px;
-      color: var(--muted);
-      display: grid;
-      gap: 4px;
+    .step-tab.done .step-dot {
+      background: var(--green-bg);
+      color: var(--green);
     }
 
-    .howto-list strong { color: var(--text); font-weight: 550; }
-
-    /* Cards / Steps */
+    /* Card */
     section.card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: clamp(16px, 2.5vw, 22px);
+      padding: clamp(18px, 3vw, 26px);
       display: grid;
-      gap: 16px;
+      gap: 18px;
     }
 
     .card-head {
@@ -173,46 +168,35 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .step-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .card-title {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
-    .step-num {
-      display: inline-grid;
-      place-items: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      font-size: 0.76rem;
-      font-family: var(--mono);
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
     .count-pill {
       font-size: 0.8rem;
-      font-weight: 550;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
-    /* Step 1: Dropzone + Textarea */
+    /* Step 1 */
     .dropzone {
-      position: relative;
       border-radius: var(--radius-sm);
       border: 1px dashed var(--border-strong);
       background: var(--bg);
@@ -224,9 +208,14 @@
       background: rgba(56, 189, 248, 0.06);
     }
 
+    .dropzone:focus-within {
+      border-color: rgba(255, 255, 255, 0.35);
+      border-style: solid;
+    }
+
     textarea#rawInput {
       width: 100%;
-      min-height: 150px;
+      min-height: 170px;
       max-height: 320px;
       resize: vertical;
       background: transparent;
@@ -247,12 +236,7 @@
       font-size: 0.9rem;
     }
 
-    .dropzone:focus-within {
-      border-color: rgba(255, 255, 255, 0.35);
-      border-style: solid;
-    }
-
-    .actions-row {
+    .row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -262,7 +246,7 @@
     .spacer { flex: 1; }
 
     /* Buttons */
-    button, .btn {
+    button {
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 550;
@@ -280,14 +264,14 @@
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: #222228;
       border-color: rgba(255, 255, 255, 0.28);
     }
 
-    button:active { transform: translateY(1px); }
+    button:active:not(:disabled) { transform: translateY(1px); }
 
-    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+    button:focus-visible, select:focus-visible, input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -298,7 +282,7 @@
       color: var(--muted);
     }
 
-    button.ghost:hover {
+    button.ghost:hover:not(:disabled) {
       background: var(--surface-2);
       color: var(--text);
     }
@@ -307,35 +291,33 @@
       background: var(--text);
       color: #09090b;
       border-color: var(--text);
-      padding: 13px 20px;
-      font-size: 0.94rem;
+      padding: 12px 18px;
+      font-size: 0.92rem;
       font-weight: 650;
-      width: 100%;
     }
 
-    button.primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
-    button.primary:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
+    button.primary:hover:not(:disabled) {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
     }
 
-    /* Step 2: Grid (Mapping + Preview) */
+    button.primary.full { width: 100%; padding: 14px 20px; font-size: 0.96rem; }
+
+    button:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* Step 2 */
     .step2-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.95fr);
+      grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.9fr);
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 740px) {
+    @media (max-width: 680px) {
       .step2-grid { grid-template-columns: 1fr; }
     }
 
-    .mapping-panel {
-      display: grid;
-      gap: 14px;
-    }
+    .mapping-panel { display: grid; gap: 14px; }
 
     .fields-grid {
       display: grid;
@@ -343,22 +325,17 @@
       gap: 10px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 460px) {
       .fields-grid { grid-template-columns: 1fr; }
     }
 
-    .field {
-      display: grid;
-      gap: 5px;
-    }
-
+    .field { display: grid; gap: 5px; }
     .field.full { grid-column: 1 / -1; }
 
     .field label {
       font-size: 0.76rem;
       font-weight: 550;
       color: var(--muted);
-      letter-spacing: 0.01em;
     }
 
     select, input[type="text"] {
@@ -371,51 +348,33 @@
       font-family: inherit;
       font-size: 0.86rem;
       outline: none;
-      transition: border-color 0.15s ease;
     }
 
-    select:hover, input[type="text"]:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
 
-    select:focus, input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
-    .checks {
-      display: grid;
-      gap: 8px;
-      padding-top: 4px;
-    }
+    .checks { display: grid; gap: 8px; padding-top: 2px; }
 
     .check-label {
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       cursor: pointer;
       user-select: none;
     }
 
     .check-label:hover { color: var(--text); }
+    .check-label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
 
-    .check-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* iPhone Contact Card Preview */
+    /* iPhone Contact Preview */
     .preview-shell {
       background: #0c0c0e;
       border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 18px 14px 14px;
+      border-radius: 20px;
+      padding: 16px 14px 14px;
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .preview-tag {
@@ -429,80 +388,48 @@
     .ios-header {
       display: grid;
       justify-items: center;
-      gap: 6px;
+      gap: 5px;
       text-align: center;
     }
 
     .ios-avatar {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: linear-gradient(145deg, #3f3f46, #27272a);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: grid;
       place-items: center;
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 600;
-      color: var(--text);
-      letter-spacing: -0.02em;
     }
 
-    .ios-name {
-      font-size: 1.12rem;
-      font-weight: 650;
-      letter-spacing: -0.02em;
-      word-break: break-word;
-    }
-
-    .ios-org {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: -4px;
-    }
-
-    .ios-rows {
-      display: grid;
-      gap: 8px;
-    }
+    .ios-name { font-size: 1.05rem; font-weight: 650; word-break: break-word; }
+    .ios-org { font-size: 0.78rem; color: var(--muted); margin-top: -3px; }
+    .ios-rows { display: grid; gap: 7px; }
 
     .ios-row {
       background: #18181c;
-      border-radius: 11px;
-      padding: 9px 12px;
+      border-radius: 10px;
+      padding: 8px 11px;
       display: grid;
-      gap: 2px;
+      gap: 1px;
     }
 
-    .ios-row-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .ios-row-val {
-      font-size: 0.85rem;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      word-break: break-word;
-    }
-
+    .ios-row-label { font-size: 0.68rem; color: var(--muted); }
+    .ios-row-val { font-size: 0.84rem; font-variant-numeric: tabular-nums; word-break: break-word; }
     .ios-row-val.phone { color: var(--accent); }
+    .ios-empty { text-align: center; color: var(--subtle); font-size: 0.82rem; padding: 10px 0; }
 
-    .ios-empty {
-      text-align: center;
-      color: var(--subtle);
-      font-size: 0.82rem;
-      padding: 12px 0;
-    }
-
-    /* Step 3: Download */
-    .download-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
+    /* Step 3: Action + Animated Visual Guide */
+    .warn-note {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 0.84rem;
+      font-weight: 500;
     }
 
     .status-note {
@@ -515,14 +442,114 @@
       font-weight: 500;
     }
 
-    .warn-note {
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber);
-      font-size: 0.84rem;
-      font-weight: 500;
+    .guide-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guide-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .os-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .os-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .os-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .visual-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .visual-steps { grid-template-columns: 1fr; }
+    }
+
+    .vstep {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      text-align: center;
+      transition: border-color 0.3s ease;
+    }
+
+    .vstep svg {
+      width: 100%;
+      max-width: 130px;
+      height: 76px;
+    }
+
+    .vstep-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .vstep-label strong { color: var(--text); }
+
+    /* Subtle step-by-step highlight animation */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes stepPulse {
+        0%, 100% { border-color: var(--border); box-shadow: none; }
+        15%, 30% { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2); }
+      }
+      @keyframes tapRing {
+        0%, 100% { r: 4; opacity: 0; }
+        20% { r: 6; opacity: 0.9; }
+        35% { r: 12; opacity: 0; }
+      }
+      .vstep:nth-child(1) { animation: stepPulse 6s infinite 0s; }
+      .vstep:nth-child(2) { animation: stepPulse 6s infinite 2s; }
+      .vstep:nth-child(3) { animation: stepPulse 6s infinite 4s; }
+      .vstep:nth-child(1) .tap-ring { animation: tapRing 6s infinite 0s; }
+      .vstep:nth-child(2) .tap-ring { animation: tapRing 6s infinite 2s; }
+      .vstep:nth-child(3) .tap-ring { animation: tapRing 6s infinite 4s; }
+    }
+
+    .nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
     }
 
     [hidden] { display: none !important; }
@@ -530,36 +557,38 @@
 </head>
 <body>
   <main class="wrap">
-    <!-- Üst Bölüm -->
     <header>
-      <div class="title-row">
+      <div class="top-row">
         <h1>Toplu Öğrenci Rehberi (.vcf)</h1>
         <div class="trust-badge">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="m9 12 2 2 4-4"/>
           </svg>
-          <span>Verileriniz hiçbir sunucuya gönderilmez. %100 tarayıcınızda işlenir.</span>
+          <span>%100 tarayıcıda işlenir, sunucuya gitmez</span>
         </div>
       </div>
 
-      <details class="howto">
-        <summary>Nasıl Kullanılır?</summary>
-        <ol class="howto-list">
-          <li><strong>Veri gir:</strong> Tabloyu yapıştır veya CSV dosyasını sürükle/seç.</li>
-          <li><strong>Kontrol et:</strong> Sütun eşleştirmesini doğrulayıp kurum adını yaz.</li>
-          <li><strong>Telefona aktar:</strong> İnen <code>.vcf</code> dosyasını WhatsApp/Mail ile kendine at, telefonda açıp <strong>"Tüm Kişileri Ekle"</strong> de.</li>
-        </ol>
-      </details>
+      <nav class="stepper" aria-label="Adımlar">
+        <button type="button" class="step-tab active" data-step="1" id="tab1">
+          <span class="step-dot">1</span><span>Liste Ekle</span>
+        </button>
+        <button type="button" class="step-tab" data-step="2" id="tab2" disabled>
+          <span class="step-dot">2</span><span>Kontrol Et</span>
+        </button>
+        <button type="button" class="step-tab" data-step="3" id="tab3" disabled>
+          <span class="step-dot">3</span><span>Rehbere Aktar</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- Adım 1: Veri Girişi -->
-    <section class="card" aria-labelledby="step1-title">
+    <!-- ADIM 1 -->
+    <section class="card" id="panel1" aria-labelledby="s1-title">
       <div class="card-head">
-        <h2 class="step-title" id="step1-title">
-          <span class="step-num">1</span>
-          Veri Girişi
-        </h2>
+        <div>
+          <h2 class="card-title" id="s1-title">Öğrenci listesini yapıştır veya yükle</h2>
+          <p class="card-sub">Excel veya Google Sheets'ten kopyalayıp yapıştır, ya da .csv dosyasını sürükle.</p>
+        </div>
         <span class="count-pill" id="countPill" hidden>0 öğrenci</span>
       </div>
 
@@ -568,26 +597,32 @@
           id="rawInput"
           spellcheck="false"
           aria-label="Öğrenci tablosu yapıştırma alanı"
-          placeholder="Excel veya Google Sheets'ten Ctrl+A, Ctrl+C yapıp buraya Ctrl+V ile yapıştırın (veya .csv dosyasını sürükleyip bırakın)"
+          placeholder="Excel veya Google Sheets'ten Ctrl+A, Ctrl+C yapıp buraya Ctrl+V ile yapıştırın..."
         ></textarea>
       </div>
 
-      <div class="actions-row">
+      <div class="row">
         <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/csv" hidden>
         <button type="button" id="btnSelectFile">CSV Dosyası Seç</button>
         <button type="button" id="btnSample">Örnek Veri Yükle</button>
         <span class="spacer"></span>
         <button type="button" class="ghost" id="btnClear" hidden>Temizle</button>
       </div>
+
+      <div class="nav-footer">
+        <span class="card-sub" id="step1Hint">Başlık satırı dahil yapıştırın.</span>
+        <button type="button" class="primary" id="btnToStep2" disabled>Devam Et →</button>
+      </div>
     </section>
 
-    <!-- Adım 2: Akıllı Sütun Eşleştirme & Önizleme -->
-    <section class="card" id="step2" aria-labelledby="step2-title" hidden>
+    <!-- ADIM 2 -->
+    <section class="card" id="panel2" aria-labelledby="s2-title" hidden>
       <div class="card-head">
-        <h2 class="step-title" id="step2-title">
-          <span class="step-num">2</span>
-          Sütun Eşleştirme & Önizleme
-        </h2>
+        <div>
+          <h2 class="card-title" id="s2-title">Sütunları kontrol et</h2>
+          <p class="card-sub">Otomatik eşleştirildi. Sağdaki kartta 1. öğrencinin nasıl görüneceğine bak.</p>
+        </div>
+        <span class="count-pill" id="countPill2">0 öğrenci</span>
       </div>
 
       <div class="step2-grid">
@@ -643,9 +678,8 @@
           </div>
         </div>
 
-        <!-- Canlı iPhone Rehber Kartı Önizlemesi -->
         <aside class="preview-shell" aria-label="1. öğrenci rehber kartı önizlemesi">
-          <div class="preview-tag">iPhone Rehber Önizlemesi · 1. Öğrenci</div>
+          <div class="preview-tag">Rehber Önizlemesi · 1. Öğrenci</div>
           <div class="ios-header">
             <div class="ios-avatar" id="prevAvatar">Ö</div>
             <div class="ios-name" id="prevName">—</div>
@@ -654,26 +688,116 @@
           <div class="ios-rows" id="prevRows"></div>
         </aside>
       </div>
+
+      <div class="nav-footer">
+        <button type="button" class="ghost" id="btnBackTo1">← Geri</button>
+        <button type="button" class="primary" id="btnToStep3">Devam Et →</button>
+      </div>
     </section>
 
-    <!-- Adım 3: İndir -->
-    <section class="card" id="step3" aria-labelledby="step3-title" hidden>
+    <!-- ADIM 3 -->
+    <section class="card" id="panel3" aria-labelledby="s3-title" hidden>
       <div class="card-head">
-        <h2 class="step-title" id="step3-title">
-          <span class="step-num">3</span>
-          Rehber Dosyasını İndir
-        </h2>
-        <span class="download-meta">vCard 3.0 · UTF-8 · iOS & Android</span>
+        <div>
+          <h2 class="card-title" id="s3-title">Rehbere aktar</h2>
+          <p class="card-sub" id="step3Sub">Tek dokunuşla iOS ve Android uyumlu rehber dosyanı al.</p>
+        </div>
+        <span class="count-pill" id="countPill3">0 öğrenci</span>
       </div>
 
       <div class="warn-note" id="warnNote" role="status" hidden></div>
 
-      <button type="button" class="primary" id="btnDownload">
+      <button type="button" class="primary full" id="btnAction">
         Rehber Dosyasını (.vcf) İndir
       </button>
 
-      <div class="status-note" id="statusNote" role="status" aria-live="polite" hidden>
-        Dosya indi. Kendinize WhatsApp/Mail ile gönderip telefonda açın.
+      <div class="status-note" id="statusNote" role="status" aria-live="polite" hidden></div>
+
+      <!-- Animasyonlu Görsel Rehber -->
+      <div class="guide-box">
+        <div class="guide-head">
+          <span class="guide-title">Telefona nasıl eklenir?</span>
+          <div class="os-switch" role="tablist" aria-label="Telefon türü">
+            <button type="button" class="os-btn active" id="osIos" role="tab" aria-selected="true">iPhone</button>
+            <button type="button" class="os-btn" id="osAndroid" role="tab" aria-selected="false">Android</button>
+          </div>
+        </div>
+
+        <!-- iPhone Görsel Akışı -->
+        <div class="visual-steps" id="guideIos">
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="20" y="18" width="90" height="38" rx="9" fill="#18181c" stroke="rgba(255,255,255,0.2)"/>
+              <rect x="30" y="30" width="70" height="14" rx="5" fill="#fafafa"/>
+              <circle cx="65" cy="37" r="4" fill="#38bdf8"/>
+              <circle class="tap-ring" cx="65" cy="37" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>1.</strong> Yukarıdaki butona dokun</div>
+          </div>
+
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
+              <rect x="26" y="24" width="22" height="22" rx="6" fill="#27272a"/>
+              <rect x="54" y="24" width="22" height="22" rx="6" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8"/>
+              <circle cx="65" cy="32" r="3.5" fill="#38bdf8"/>
+              <path d="M59 41c1.2-2.5 10.8-2.5 12 0" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="82" y="24" width="22" height="22" rx="6" fill="#27272a"/>
+              <circle class="tap-ring" cx="65" cy="35" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>2.</strong> Paylaş menüsünden <strong>Kişiler</strong>'i seç</div>
+          </div>
+
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
+              <rect x="28" y="20" width="74" height="8" rx="4" fill="#27272a"/>
+              <rect x="28" y="34" width="74" height="20" rx="6" fill="#34d399" fill-opacity="0.2" stroke="#34d399"/>
+              <path d="M58 44l4 4 9-9" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="tap-ring" cx="65" cy="44" r="6" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>3.</strong> <strong>"Tüm Kişileri Ekle"</strong>ye dokun</div>
+          </div>
+        </div>
+
+        <!-- Android Görsel Akışı -->
+        <div class="visual-steps" id="guideAndroid" hidden>
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="20" y="14" width="90" height="48" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
+              <path d="M65 24v18m0 0l-6-6m6 6l6-6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="50" y1="50" x2="80" y2="50" stroke="#71717a" stroke-width="2" stroke-linecap="round"/>
+              <circle class="tap-ring" cx="65" cy="36" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>1.</strong> <code>.vcf</code> dosyasını indir</div>
+          </div>
+
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="18" y="14" width="94" height="48" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
+              <rect x="28" y="24" width="74" height="28" rx="7" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8"/>
+              <text x="65" y="42" text-anchor="middle" fill="#fafafa" font-size="11" font-family="monospace">.vcf</text>
+              <circle class="tap-ring" cx="65" cy="38" r="6" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>2.</strong> İnen dosyaya dokun, <strong>Kişiler</strong> ile aç</div>
+          </div>
+
+          <div class="vstep">
+            <svg viewBox="0 0 130 76" fill="none" aria-hidden="true">
+              <rect x="16" y="10" width="98" height="56" rx="10" fill="#18181c" stroke="rgba(255,255,255,0.16)"/>
+              <rect x="28" y="20" width="74" height="8" rx="4" fill="#27272a"/>
+              <rect x="28" y="34" width="74" height="20" rx="6" fill="#34d399" fill-opacity="0.2" stroke="#34d399"/>
+              <path d="M58 44l4 4 9-9" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="tap-ring" cx="65" cy="44" r="6" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+            </svg>
+            <div class="vstep-label"><strong>3.</strong> Hesabı seçip <strong>İçe Aktar</strong>'a dokun</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" class="ghost" id="btnBackTo2">← Düzenle</button>
+        <button type="button" class="ghost" id="btnRestart">Yeni Liste</button>
       </div>
     </section>
   </main>
@@ -683,6 +807,8 @@
       const $ = (id) => document.getElementById(id);
 
       const els = {
+        tabs: [ $('tab1'), $('tab2'), $('tab3') ],
+        panels: [ $('panel1'), $('panel2'), $('panel3') ],
         dropzone: $('dropzone'),
         rawInput: $('rawInput'),
         fileInput: $('fileInput'),
@@ -690,8 +816,14 @@
         btnSample: $('btnSample'),
         btnClear: $('btnClear'),
         countPill: $('countPill'),
-        step2: $('step2'),
-        step3: $('step3'),
+        countPill2: $('countPill2'),
+        countPill3: $('countPill3'),
+        step1Hint: $('step1Hint'),
+        btnToStep2: $('btnToStep2'),
+        btnBackTo1: $('btnBackTo1'),
+        btnToStep3: $('btnToStep3'),
+        btnBackTo2: $('btnBackTo2'),
+        btnRestart: $('btnRestart'),
         mapFirst: $('mapFirst'),
         mapLast: $('mapLast'),
         mapPhone: $('mapPhone'),
@@ -707,41 +839,67 @@
         prevName: $('prevName'),
         prevOrg: $('prevOrg'),
         prevRows: $('prevRows'),
+        step3Sub: $('step3Sub'),
         warnNote: $('warnNote'),
-        btnDownload: $('btnDownload'),
+        btnAction: $('btnAction'),
         statusNote: $('statusNote'),
+        osIos: $('osIos'),
+        osAndroid: $('osAndroid'),
+        guideIos: $('guideIos'),
+        guideAndroid: $('guideAndroid'),
       };
 
       const SPLIT_SENTINEL = '__split__';
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(navigator.userAgent);
 
-      let state = {
-        headers: [],
-        rows: [],
-      };
+      let state = { step: 1, headers: [], rows: [] };
 
-      // --- 1. RFC 4180 Delimited Parser ---
+      // --- Step Navigation ---
+      function goStep(n) {
+        const hasData = state.rows.length > 0;
+        if (n > 1 && !hasData) return;
+        state.step = n;
+
+        els.panels.forEach((p, i) => { p.hidden = i + 1 !== n; });
+        els.tabs.forEach((t, i) => {
+          const idx = i + 1;
+          t.disabled = idx > 1 && !hasData;
+          t.classList.toggle('active', idx === n);
+          t.classList.toggle('done', idx < n && hasData);
+        });
+        els.statusNote.hidden = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // --- OS Guide Switch ---
+      function setGuideOS(os) {
+        const ios = os === 'ios';
+        els.osIos.classList.toggle('active', ios);
+        els.osIos.setAttribute('aria-selected', String(ios));
+        els.osAndroid.classList.toggle('active', !ios);
+        els.osAndroid.setAttribute('aria-selected', String(!ios));
+        els.guideIos.hidden = !ios;
+        els.guideAndroid.hidden = ios;
+      }
+      setGuideOS(isAndroid ? 'android' : 'ios');
+
+      // --- RFC 4180 Parser ---
       function detectDelimiter(text) {
         const sample = text.split(/\r?\n/).filter((l) => l.trim()).slice(0, 6);
-        const candidates = ['\t', ';', ','];
-        let best = '\t';
-        let bestScore = -1;
-
-        for (const delim of candidates) {
-          let inQuotes = false;
-          const counts = sample.map((line) => {
+        let best = '\t', bestScore = -1;
+        for (const delim of ['\t', ';', ',']) {
+          let inQ = false;
+          const total = sample.reduce((sum, line) => {
             let c = 0;
-            for (let i = 0; i < line.length; i++) {
-              const ch = line[i];
-              if (ch === '"') inQuotes = !inQuotes;
-              else if (ch === delim && !inQuotes) c++;
+            for (const ch of line) {
+              if (ch === '"') inQ = !inQ;
+              else if (ch === delim && !inQ) c++;
             }
-            return c;
-          });
-          const total = counts.reduce((a, b) => a + b, 0);
-          if (total > bestScore) {
-            bestScore = total;
-            best = delim;
-          }
+            return sum + c;
+          }, 0);
+          if (total > bestScore) { bestScore = total; best = delim; }
         }
         return best;
       }
@@ -749,77 +907,43 @@
       function parseDelimited(raw) {
         const text = raw.replace(/^\uFEFF/, '').trim();
         if (!text) return [];
-
         const delim = detectDelimiter(text);
         const rows = [];
-        let row = [];
-        let field = '';
-        let inQuotes = false;
+        let row = [], field = '', inQ = false;
 
         for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const next = text[i + 1];
-
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              field += '"';
-              i++;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              field += ch;
-            }
+          const ch = text[i], next = text[i + 1];
+          if (inQ) {
+            if (ch === '"' && next === '"') { field += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else field += ch;
           } else {
-            if (ch === '"' && field === '') {
-              inQuotes = true;
-            } else if (ch === delim) {
-              row.push(field.trim());
-              field = '';
-            } else if (ch === '\r' && next === '\n') {
-              row.push(field.trim());
-              rows.push(row);
-              row = [];
-              field = '';
-              i++;
-            } else if (ch === '\n' || ch === '\r') {
-              row.push(field.trim());
-              rows.push(row);
-              row = [];
-              field = '';
-            } else {
-              field += ch;
-            }
+            if (ch === '"' && field === '') inQ = true;
+            else if (ch === delim) { row.push(field.trim()); field = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+            else field += ch;
           }
         }
-
         row.push(field.trim());
         rows.push(row);
-
         return rows.filter((r) => r.some((cell) => cell !== ''));
       }
 
-      // --- 2. Smart Header Matching ---
+      // --- Smart Header Mapping ---
       function normHeader(str) {
-        return str
-          .toLocaleLowerCase('tr-TR')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/ı/g, 'i')
-          .replace(/[^a-z0-9]+/g, ' ')
-          .trim();
+        return str.toLocaleLowerCase('tr-TR').normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
+          .replace(/[^a-z0-9]+/g, ' ').trim();
       }
 
       function autoMapColumns(headers) {
         const norm = headers.map(normHeader);
         const used = new Set();
-
         const pick = (patterns) => {
           for (const rx of patterns) {
             const idx = norm.findIndex((h, i) => !used.has(i) && rx.test(h));
-            if (idx !== -1) {
-              used.add(idx);
-              return String(idx);
-            }
+            if (idx !== -1) { used.add(idx); return String(idx); }
           }
           return '';
         };
@@ -828,9 +952,7 @@
           /\b(ad\s*soyad|adi\s*soyadi|isim\s*soyisim|ogrenci\s*adi?\s*soyadi?|tam\s*ad)\b/.test(h)
         );
 
-        let first = '';
-        let last = '';
-
+        let first = '', last = '';
         if (combinedIdx !== -1) {
           used.add(combinedIdx);
           first = String(combinedIdx);
@@ -839,10 +961,8 @@
           first = pick([/\b(ogrenci\s*adi?|adi|ad|isim)\b/]);
           last = pick([/\b(soyadi|soyad|soyisim)\b/]);
           if (first !== '' && last === '') {
-            // Check if values in first column look like "First Last"
-            const sampleVals = state.rows.slice(0, 5).map((r) => r[Number(first)] || '').filter(Boolean);
-            const looksCombined = sampleVals.length > 0 && sampleVals.every((v) => v.includes(' '));
-            if (looksCombined) last = SPLIT_SENTINEL;
+            const vals = state.rows.slice(0, 5).map((r) => r[Number(first)] || '').filter(Boolean);
+            if (vals.length && vals.every((v) => v.includes(' '))) last = SPLIT_SENTINEL;
           }
         }
 
@@ -851,26 +971,17 @@
           /\b(tel|gsm|cep).*(veli|anne|baba)\b/,
           /\b(veli\s*telefon|veli\s*no|veli\s*gsm)\b/,
         ]);
-
-        const phone = pick([
-          /\b(ogrenci).*(tel|gsm|cep|no)\b/,
-          /\b(telefon|tel|gsm|cep|numara|phone)\b/,
-        ]);
-
+        const phone = pick([/\b(ogrenci).*(tel|gsm|cep|no)\b/, /\b(telefon|tel|gsm|cep|numara|phone)\b/]);
         const tc = pick([/\b(tc|tckn|kimlik)\b/]);
         const bday = pick([/\b(dogum|d\s*tarih|bday|birth)\b/]);
         const address = pick([/\b(adres|ikamet|mahalle|address)\b/]);
-
         return { first, last, phone, parentPhone, tc, bday, address };
       }
 
-      // --- 3. Formatting Helpers ---
+      // --- Formatters ---
       function toTitleCaseTR(str) {
         if (!str) return '';
-        return str
-          .trim()
-          .replace(/\s+/g, ' ')
-          .toLocaleLowerCase('tr-TR')
+        return str.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR')
           .replace(/(^|[\s\-\/])(\p{L})/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase('tr-TR'));
       }
 
@@ -878,10 +989,8 @@
         const trimmed = (raw || '').trim();
         if (!trimmed) return '';
         if (!addPlus90) return trimmed;
-
         const cleaned = trimmed.replace(/[\s\-().]/g, '');
         if (/^\+/.test(cleaned)) return '+' + cleaned.slice(1).replace(/\D/g, '');
-
         const digits = cleaned.replace(/\D/g, '');
         if (!digits) return '';
         if (digits.startsWith('0090') && digits.length === 14) return '+' + digits.slice(2);
@@ -894,32 +1003,18 @@
       function normalizeDate(raw) {
         const s = (raw || '').trim();
         if (!s) return '';
-
-        // YYYY-MM-DD or YYYY.MM.DD or YYYY/MM/DD
         let m = s.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/);
-        if (m) {
-          return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-        }
-
-        // DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
+        if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
         m = s.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})$/);
         if (m) {
-          const day = m[1].padStart(2, '0');
-          const month = m[2].padStart(2, '0');
-          const year = m[3];
-          if (Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= 31) {
-            return `${year}-${month}-${day}`;
-          }
+          const d = m[1].padStart(2, '0'), mo = m[2].padStart(2, '0');
+          if (+mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31) return `${m[3]}-${mo}-${d}`;
         }
         return '';
       }
 
       function escapeVCard(val) {
-        return String(val)
-          .replace(/\\/g, '\\\\')
-          .replace(/\r?\n/g, '\\n')
-          .replace(/;/g, '\\;')
-          .replace(/,/g, '\\,');
+        return String(val).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
       }
 
       function splitFullName(full) {
@@ -929,16 +1024,15 @@
         return { first: parts.join(' '), last };
       }
 
-      // --- 4. Extract Contacts ---
+      // --- Contacts & vCard 3.0 ---
       function getContacts() {
-        const col = (selectEl) => selectEl.value;
-        const idxFirst = col(els.mapFirst);
-        const idxLast = col(els.mapLast);
-        const idxPhone = col(els.mapPhone);
-        const idxParent = col(els.mapParentPhone);
-        const idxTc = col(els.mapTc);
-        const idxBday = col(els.mapBday);
-        const idxAddr = col(els.mapAddress);
+        const idxFirst = els.mapFirst.value;
+        const idxLast = els.mapLast.value;
+        const idxPhone = els.mapPhone.value;
+        const idxParent = els.mapParentPhone.value;
+        const idxTc = els.mapTc.value;
+        const idxBday = els.mapBday.value;
+        const idxAddr = els.mapAddress.value;
 
         const org = els.orgInput.value.trim();
         const orgInName = els.optOrgInName.checked;
@@ -946,17 +1040,12 @@
         const titleCase = els.optTitleCase.checked;
 
         const contacts = [];
-
         for (const row of state.rows) {
           const get = (i) => (i !== '' && i !== SPLIT_SENTINEL ? (row[Number(i)] || '').trim() : '');
-
-          let firstName = get(idxFirst);
-          let lastName = '';
-
+          let firstName = get(idxFirst), lastName = '';
           if (idxLast === SPLIT_SENTINEL) {
-            const split = splitFullName(firstName);
-            firstName = split.first;
-            lastName = split.last;
+            const sp = splitFullName(firstName);
+            firstName = sp.first; lastName = sp.last;
           } else {
             lastName = get(idxLast);
           }
@@ -965,9 +1054,7 @@
             firstName = toTitleCaseTR(firstName);
             lastName = toTitleCaseTR(lastName);
           }
-
-          const rawFirst = firstName;
-          const rawLast = lastName;
+          const rawFirst = firstName, rawLast = lastName;
 
           if (orgInName && org) {
             if (lastName) lastName = `${lastName} (${org})`;
@@ -979,7 +1066,6 @@
           const tc = get(idxTc);
           const bday = normalizeDate(get(idxBday));
           const address = get(idxAddr);
-
           const fullName = [firstName, lastName].filter(Boolean).join(' ');
           if (!fullName && !phone && !parentPhone) continue;
 
@@ -988,27 +1074,17 @@
           if (parentPhone) noteParts.push(`Veli: ${parentPhone}`);
 
           contacts.push({
-            firstName,
-            lastName,
-            rawFirst,
-            rawLast,
+            firstName, lastName, rawFirst, rawLast,
             fullName: fullName || phone || parentPhone,
-            org,
-            phone,
-            parentPhone,
-            tc,
-            bday,
-            address,
+            org, phone, parentPhone, tc, bday, address,
             note: noteParts.join(' | '),
           });
         }
-
         return contacts;
       }
 
-      // --- 5. Build vCard 3.0 ---
       function buildVCard(contacts) {
-        const cards = contacts.map((c) => {
+        return contacts.map((c) => {
           const lines = [
             'BEGIN:VCARD',
             'VERSION:3.0',
@@ -1026,43 +1102,43 @@
           if (c.note) lines.push(`NOTE:${escapeVCard(c.note)}`);
           lines.push('END:VCARD');
           return lines.join('\r\n');
-        });
-        return cards.join('\r\n') + '\r\n';
+        }).join('\r\n') + '\r\n';
       }
 
-      // --- 6. UI Rendering ---
-      function populateSelect(selectEl, headers, extraOptions = []) {
-        selectEl.innerHTML = '';
-        const noneOpt = document.createElement('option');
-        noneOpt.value = '';
-        noneOpt.textContent = '— Seçilmedi —';
-        selectEl.appendChild(noneOpt);
-
-        for (const extra of extraOptions) {
-          const opt = document.createElement('option');
-          opt.value = extra.value;
-          opt.textContent = extra.label;
-          selectEl.appendChild(opt);
-        }
-
-        headers.forEach((h, idx) => {
-          const opt = document.createElement('option');
-          opt.value = String(idx);
-          opt.textContent = h || `Sütun ${idx + 1}`;
-          selectEl.appendChild(opt);
-        });
+      // --- Render ---
+      function populateSelect(el, headers, extras = []) {
+        el.innerHTML = '';
+        const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); };
+        add('', '— Seçilmedi —');
+        extras.forEach((x) => add(x.value, x.label));
+        headers.forEach((h, i) => add(String(i), h || `Sütun ${i + 1}`));
       }
 
       function renderPreview() {
         const contacts = getContacts();
         const count = contacts.length;
+        const label = `${count} öğrenci`;
 
-        els.countPill.textContent = `${count} öğrenci algılandı`;
+        els.countPill.textContent = label;
         els.countPill.hidden = count === 0;
-        els.btnDownload.disabled = count === 0;
-        els.btnDownload.textContent = count > 0
-          ? `Rehber Dosyasını (.vcf) İndir (${count} kişi)`
-          : 'Rehber Dosyasını (.vcf) İndir';
+        els.countPill2.textContent = label;
+        els.countPill3.textContent = label;
+
+        els.btnToStep2.disabled = count === 0;
+        els.btnToStep3.disabled = count === 0;
+        els.btnAction.disabled = count === 0;
+
+        els.step1Hint.textContent = count > 0
+          ? `${count} öğrenci hazır. Devam edip sütunları kontrol edin.`
+          : 'Başlık satırı dahil yapıştırın.';
+
+        if (isIOS && typeof navigator.share === 'function') {
+          els.btnAction.textContent = `Rehbere Aktar (${count} kişi)`;
+          els.step3Sub.textContent = 'Butona dokununca iOS Paylaş menüsü açılır — "Kişiler"i seçmen yeterli.';
+        } else {
+          els.btnAction.textContent = `Rehber Dosyasını (.vcf) İndir (${count} kişi)`;
+          els.step3Sub.textContent = 'İnen .vcf dosyasını telefonda açıp kişileri tek seferde ekle.';
+        }
 
         const noPhone = contacts.filter((c) => !c.phone && !c.parentPhone).length;
         const noStudentPhone = contacts.filter((c) => !c.phone && c.parentPhone).length;
@@ -1082,9 +1158,7 @@
         }
 
         const initials = [first.rawFirst[0], first.rawLast[0]]
-          .filter(Boolean)
-          .join('')
-          .toLocaleUpperCase('tr-TR') || first.fullName.slice(0, 1).toLocaleUpperCase('tr-TR');
+          .filter(Boolean).join('').toLocaleUpperCase('tr-TR') || first.fullName.slice(0, 1).toLocaleUpperCase('tr-TR');
 
         els.prevAvatar.textContent = initials;
         els.prevName.textContent = first.fullName;
@@ -1099,23 +1173,19 @@
         if (first.note) rows.push({ label: 'Notlar', val: first.note });
 
         els.prevRows.innerHTML = '';
-        if (rows.length === 0) {
+        if (!rows.length) {
           els.prevRows.innerHTML = '<div class="ios-empty">Ek bilgi yok.</div>';
           return;
         }
-
         for (const r of rows) {
           const div = document.createElement('div');
           div.className = 'ios-row';
-
           const lbl = document.createElement('div');
           lbl.className = 'ios-row-label';
           lbl.textContent = r.label;
-
           const val = document.createElement('div');
           val.className = 'ios-row-val' + (r.phone ? ' phone' : '');
           val.textContent = r.val;
-
           div.append(lbl, val);
           els.prevRows.appendChild(div);
         }
@@ -1127,81 +1197,87 @@
 
         const table = parseDelimited(text);
         if (table.length < 2) {
-          state = { headers: [], rows: [] };
-          els.step2.hidden = true;
-          els.step3.hidden = true;
-          els.countPill.hidden = true;
+          state.headers = [];
+          state.rows = [];
+          els.tabs[1].disabled = true;
+          els.tabs[2].disabled = true;
+          renderPreview();
           return;
         }
 
         state.headers = table[0];
         state.rows = table.slice(1);
+        els.tabs[1].disabled = false;
+        els.tabs[2].disabled = false;
 
         populateSelect(els.mapFirst, state.headers);
-        populateSelect(els.mapLast, state.headers, [
-          { value: SPLIT_SENTINEL, label: '⇄ Ad sütunundan ayır (Birleşik)' },
-        ]);
+        populateSelect(els.mapLast, state.headers, [{ value: SPLIT_SENTINEL, label: '⇄ Ad sütunundan ayır (Birleşik)' }]);
         populateSelect(els.mapPhone, state.headers);
         populateSelect(els.mapParentPhone, state.headers);
         populateSelect(els.mapTc, state.headers);
         populateSelect(els.mapBday, state.headers);
         populateSelect(els.mapAddress, state.headers);
 
-        const guessed = autoMapColumns(state.headers);
-        els.mapFirst.value = guessed.first;
-        els.mapLast.value = guessed.last;
-        els.mapPhone.value = guessed.phone;
-        els.mapParentPhone.value = guessed.parentPhone;
-        els.mapTc.value = guessed.tc;
-        els.mapBday.value = guessed.bday;
-        els.mapAddress.value = guessed.address;
+        const g = autoMapColumns(state.headers);
+        els.mapFirst.value = g.first;
+        els.mapLast.value = g.last;
+        els.mapPhone.value = g.phone;
+        els.mapParentPhone.value = g.parentPhone;
+        els.mapTc.value = g.tc;
+        els.mapBday.value = g.bday;
+        els.mapAddress.value = g.address;
 
-        els.step2.hidden = false;
-        els.step3.hidden = false;
         renderPreview();
       }
 
-      // --- 7. File Reading (UTF-8 with Windows-1254 Turkish fallback) ---
       async function readCsvFile(file) {
         if (!file) return;
         const buf = await file.arrayBuffer();
         let text;
-        try {
-          text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
-        } catch {
-          text = new TextDecoder('windows-1254').decode(buf);
-        }
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+        catch { text = new TextDecoder('windows-1254').decode(buf); }
         els.rawInput.value = text;
         handleRawData(text);
       }
 
-      // --- 8. Event Listeners ---
+      function triggerDownload(vcf) {
+        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ogrenciler_rehber.vcf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        els.statusNote.textContent = isIOS
+          ? 'Dosya indi. Açılan ekranda Paylaş → Kişiler → Tüm Kişileri Ekle yolunu izleyin.'
+          : 'Dosya indi. Telefonda açıp kişileri tek seferde ekleyebilirsiniz.';
+        els.statusNote.hidden = false;
+      }
+
+      // --- Events ---
+      els.tabs.forEach((t) => t.addEventListener('click', () => goStep(Number(t.dataset.step))));
+      els.btnToStep2.addEventListener('click', () => goStep(2));
+      els.btnBackTo1.addEventListener('click', () => goStep(1));
+      els.btnToStep3.addEventListener('click', () => goStep(3));
+      els.btnBackTo2.addEventListener('click', () => goStep(2));
+      els.btnRestart.addEventListener('click', () => {
+        els.rawInput.value = '';
+        handleRawData('');
+        goStep(1);
+      });
+
+      els.osIos.addEventListener('click', () => setGuideOS('ios'));
+      els.osAndroid.addEventListener('click', () => setGuideOS('android'));
+
       els.rawInput.addEventListener('input', () => handleRawData(els.rawInput.value));
-
       els.btnSelectFile.addEventListener('click', () => els.fileInput.click());
-      els.fileInput.addEventListener('change', (e) => {
-        readCsvFile(e.target.files[0]);
-        els.fileInput.value = '';
-      });
+      els.fileInput.addEventListener('change', (e) => { readCsvFile(e.target.files[0]); els.fileInput.value = ''; });
 
-      ['dragenter', 'dragover'].forEach((ev) => {
-        els.dropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          els.dropzone.classList.add('drag-over');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach((ev) => {
-        els.dropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          els.dropzone.classList.remove('drag-over');
-        });
-      });
-
-      els.dropzone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer?.files?.[0];
-        if (file) readCsvFile(file);
-      });
+      ['dragenter', 'dragover'].forEach((ev) => els.dropzone.addEventListener(ev, (e) => { e.preventDefault(); els.dropzone.classList.add('drag-over'); }));
+      ['dragleave', 'drop'].forEach((ev) => els.dropzone.addEventListener(ev, (e) => { e.preventDefault(); els.dropzone.classList.remove('drag-over'); }));
+      els.dropzone.addEventListener('drop', (e) => { const f = e.dataTransfer?.files?.[0]; if (f) readCsvFile(f); });
 
       els.btnSample.addEventListener('click', () => {
         const sample = [
@@ -1222,45 +1298,35 @@
       });
 
       [
-        els.mapFirst,
-        els.mapLast,
-        els.mapPhone,
-        els.mapParentPhone,
-        els.mapTc,
-        els.mapBday,
-        els.mapAddress,
-        els.orgInput,
-        els.optOrgInName,
-        els.optPlus90,
-        els.optTitleCase,
+        els.mapFirst, els.mapLast, els.mapPhone, els.mapParentPhone,
+        els.mapTc, els.mapBday, els.mapAddress, els.orgInput,
+        els.optOrgInName, els.optPlus90, els.optTitleCase,
       ].forEach((el) => {
-        el.addEventListener('input', () => {
-          els.statusNote.hidden = true;
-          renderPreview();
-        });
-        el.addEventListener('change', () => {
-          els.statusNote.hidden = true;
-          renderPreview();
-        });
+        el.addEventListener('input', renderPreview);
+        el.addEventListener('change', renderPreview);
       });
 
-      els.btnDownload.addEventListener('click', () => {
+      els.btnAction.addEventListener('click', async () => {
         const contacts = getContacts();
         if (!contacts.length) return;
-
         const vcf = buildVCard(contacts);
-        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
 
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ogrenciler_rehber.vcf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        // iOS: Web Share API ile doğrudan Paylaş menüsünü aç (Quick Look engelini atla)
+        if (isIOS && typeof navigator.share === 'function') {
+          try {
+            const file = new File([vcf], 'ogrenciler_rehber.vcf', { type: 'text/vcard' });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Öğrenci Rehberi' });
+              els.statusNote.textContent = 'Paylaş menüsünden "Kişiler" → "Tüm Kişileri Ekle" seçtiyseniz işlem tamam.';
+              els.statusNote.hidden = false;
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        els.statusNote.hidden = false;
+        triggerDownload(vcf);
       });
     })();
   </script>
