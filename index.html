@@ -20,7 +20,6 @@
       --green: #34d399;
       --amber: #fbbf24;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-      --mono: ui-monospace, "SF Mono", Menlo, monospace;
       accent-color: var(--accent);
     }
 
@@ -44,10 +43,10 @@
       background-image: radial-gradient(50% 35% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 70%);
     }
 
-    /* Top minimal bar */
+    /* Topbar */
     .topbar {
       width: 100%;
-      max-width: 520px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 20px 20px 0;
       display: grid;
@@ -70,9 +69,6 @@
       font-weight: 500;
       padding: 6px 0;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .back-btn:hover { color: var(--text); }
@@ -93,7 +89,6 @@
       box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
     }
 
-    /* Hairline progress bar */
     .progress {
       height: 2px;
       background: var(--line);
@@ -108,26 +103,51 @@
       transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Centered Stage */
+    /* Stage */
     main.stage {
       flex: 1;
       width: 100%;
-      max-width: 520px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: clamp(24px, 6vh, 56px) 20px 48px;
+      padding: clamp(24px, 5vh, 48px) 20px 48px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    .step {
+    /* Step 1: Centered narrow */
+    .step1-wrap {
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
       display: grid;
       gap: 24px;
       animation: fadeUp 0.22s ease;
     }
 
+    /* Steps 2-4: Clean 2-col layout with live 3D iPhone on the right */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    .step {
+      display: grid;
+      gap: 20px;
+      animation: fadeUp 0.22s ease;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .step { animation: none; }
+      .step, .step1-wrap { animation: none; }
     }
 
     @keyframes fadeUp {
@@ -136,14 +156,15 @@
     }
 
     .head {
-      text-align: center;
       display: grid;
       gap: 6px;
     }
 
+    .head.center { text-align: center; }
+
     h1, h2 {
       margin: 0;
-      font-size: clamp(1.45rem, 4vw, 1.85rem);
+      font-size: clamp(1.4rem, 3.5vw, 1.8rem);
       font-weight: 650;
       letter-spacing: -0.035em;
       line-height: 1.2;
@@ -151,20 +172,18 @@
 
     .sub {
       margin: 0;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
     .count-tag {
-      display: inline-block;
-      margin: 2px auto 0;
       font-size: 13px;
       font-weight: 550;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
     }
 
-    /* Step 1: Frameless Paste Surface */
+    /* Step 1 Paste Area */
     .paste-wrap {
       border-radius: 16px;
       background: var(--surface);
@@ -181,14 +200,14 @@
 
     textarea#rawInput {
       width: 100%;
-      min-height: 168px;
+      min-height: 164px;
       resize: none;
       background: transparent;
       color: var(--text);
       border: 0;
       padding: 18px;
       font-family: var(--font);
-      font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+      font-size: 16px;
       line-height: 1.5;
       outline: none;
       display: block;
@@ -203,15 +222,16 @@
       flex-wrap: wrap;
     }
 
-    /* Clean Form Stack (no heavy frames) */
-    .form-stack {
-      display: grid;
-      gap: 14px;
-    }
+    /* Clean Form Controls */
+    .form-stack { display: grid; gap: 13px; }
 
-    .field {
-      display: grid;
-      gap: 6px;
+    .field { display: grid; gap: 6px; }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .field label {
@@ -221,6 +241,19 @@
       padding-left: 2px;
     }
 
+    .mode-link {
+      background: transparent;
+      border: 0;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .mode-link:hover { text-decoration: underline; }
+
     select, input[type="text"] {
       width: 100%;
       background: var(--surface);
@@ -229,18 +262,14 @@
       border-radius: 12px;
       padding: 12px 14px;
       font-family: inherit;
-      font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+      font-size: 16px;
       outline: none;
       transition: border-color 0.15s ease;
     }
 
     select:focus, input[type="text"]:focus { border-color: var(--line-focus); }
 
-    .toggle-list {
-      display: grid;
-      gap: 10px;
-      padding-top: 4px;
-    }
+    .toggle-list { display: grid; gap: 10px; padding-top: 2px; }
 
     .toggle {
       display: flex;
@@ -282,7 +311,7 @@
       color: #09090b;
       border-color: var(--text);
       font-weight: 650;
-      padding: 15px 20px;
+      padding: 14px 20px;
       font-size: 16px;
     }
 
@@ -299,73 +328,101 @@
 
     button.btn.subtle:hover { color: var(--text); background: var(--surface); }
 
-    /* Minimal Contact Preview (Step 4) */
-    .contact-preview {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 20px 18px;
-      display: grid;
-      gap: 14px;
-    }
-
-    .cp-head {
+    /* 3D iPhone Live Card */
+    .phone-stage {
+      perspective: 1000px;
       display: flex;
-      align-items: center;
-      gap: 14px;
+      justify-content: center;
     }
 
-    .cp-avatar {
-      width: 48px;
-      height: 48px;
+    .phone-3d {
+      width: 100%;
+      max-width: 280px;
+      background: linear-gradient(160deg, #1a1a1f 0%, #0d0d10 100%);
+      border-radius: 36px;
+      padding: 14px 14px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        -14px 22px 48px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: rotateY(-8deg) rotateX(3deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: grid;
+      gap: 12px;
+    }
+
+    .phone-3d:hover {
+      transform: rotateY(0deg) rotateX(0deg);
+    }
+
+    @media (max-width: 760px) {
+      .phone-3d {
+        max-width: 100%;
+        transform: none;
+        border-radius: 26px;
+      }
+    }
+
+    .phone-notch {
+      width: 68px;
+      height: 16px;
+      margin: 0 auto;
+      background: #000;
+      border-radius: 999px;
+    }
+
+    .phone-top {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .phone-avatar {
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: #27272a;
+      background: linear-gradient(145deg, #3f3f46, #27272a);
       display: grid;
       place-items: center;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .phone-name {
       font-size: 17px;
-      font-weight: 600;
-      flex-shrink: 0;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      word-break: break-word;
     }
 
-    .cp-name { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
-    .cp-org { font-size: 13px; color: var(--muted); }
+    .phone-org {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -3px;
+    }
 
-    .cp-list {
+    .phone-rows { display: grid; gap: 7px; }
+
+    .phone-row {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 8px 11px;
       display: grid;
-      gap: 8px;
-      border-top: 1px solid var(--line);
-      padding-top: 12px;
+      gap: 1px;
     }
 
-    .cp-item {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 14px;
-    }
+    .phone-k { font-size: 11px; color: var(--muted); }
+    .phone-v { font-size: 13px; font-variant-numeric: tabular-nums; word-break: break-word; }
+    .phone-v.tel { color: var(--accent); }
 
-    .cp-k { color: var(--muted); flex-shrink: 0; }
-    .cp-v { text-align: right; font-variant-numeric: tabular-nums; word-break: break-word; }
-    .cp-v.phone { color: var(--accent); }
+    /* Notices & Visual Guide */
+    .warn { font-size: 13px; color: var(--amber); }
+    .done-msg { font-size: 14px; color: var(--green); }
 
-    /* Notices */
-    .warn {
-      text-align: center;
-      font-size: 13px;
-      color: var(--amber);
-    }
-
-    .done-msg {
-      text-align: center;
-      font-size: 14px;
-      color: var(--green);
-    }
-
-    /* Ultra-clean Visual Guide */
-    .guide {
-      display: grid;
-      gap: 14px;
-      padding-top: 6px;
-    }
+    .guide { display: grid; gap: 12px; padding-top: 4px; }
 
     .guide-bar {
       display: flex;
@@ -376,10 +433,7 @@
 
     .guide-label { font-size: 13px; color: var(--muted); }
 
-    .os-tabs {
-      display: inline-flex;
-      gap: 4px;
-    }
+    .os-tabs { display: inline-flex; gap: 4px; }
 
     .os-tab {
       background: transparent;
@@ -393,29 +447,26 @@
       cursor: pointer;
     }
 
-    .os-tab.active {
-      background: var(--surface);
-      color: var(--text);
-    }
+    .os-tab.active { background: var(--surface); color: var(--text); }
 
     .vsteps {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     .vstep {
       background: var(--surface);
       border-radius: 14px;
-      padding: 12px 10px;
+      padding: 11px 8px;
       display: grid;
       gap: 6px;
       justify-items: center;
       text-align: center;
     }
 
-    .vstep svg { width: 100%; max-width: 96px; height: 54px; }
-    .vstep-txt { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .vstep svg { width: 100%; max-width: 84px; height: 48px; }
+    .vstep-txt { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
     .vstep-txt strong { color: var(--text); }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -449,8 +500,8 @@
 
   <main class="stage">
     <!-- ADIM 1: Yapıştır / Yükle (otomatik geçer) -->
-    <section class="step" id="step1">
-      <div class="head">
+    <section class="step1-wrap" id="step1">
+      <div class="head center">
         <h1>Öğrenci listeni yapıştır</h1>
         <p class="sub">Excel veya Google Sheets'ten kopyalayıp yapıştır — sonraki adıma otomatik geçer.</p>
       </div>
@@ -471,178 +522,190 @@
       </div>
     </section>
 
-    <!-- ADIM 2: İsim & Telefon -->
-    <section class="step" id="step2" hidden>
-      <div class="head">
-        <h2>İsim ve telefonlar</h2>
-        <p class="sub">Otomatik eşleştirildi, kontrol edip devam et.</p>
-        <span class="count-tag" id="countTag"></span>
+    <!-- ADIM 2–4: Sol Form + Sağ Canlı 3D Telefon Kartı -->
+    <div class="workspace" id="workspace" hidden>
+      <div>
+        <!-- ADIM 2: İsim & Telefonlar -->
+        <section class="step" id="step2" hidden>
+          <div class="head">
+            <span class="count-tag" id="countTag"></span>
+            <h2>İsim ve telefonlar</h2>
+            <p class="sub">Otomatik eşleştirildi, sağdaki karttan kontrol et.</p>
+          </div>
+
+          <div class="form-stack">
+            <div class="field">
+              <div class="field-top">
+                <label for="mapFirst" id="lblFirst">Öğrenci Adı Soyadı</label>
+                <button type="button" class="mode-link" id="btnToggleSplit">Ad / Soyad ayrı sütunda</button>
+              </div>
+              <select id="mapFirst"></select>
+            </div>
+
+            <div class="field" id="lastWrap" hidden>
+              <label for="mapLast">Soyad</label>
+              <select id="mapLast"></select>
+            </div>
+
+            <div class="field">
+              <label for="mapPhone">Öğrenci Telefonu</label>
+              <select id="mapPhone"></select>
+            </div>
+
+            <div class="field">
+              <label for="mapParentPhone">Veli Telefonu</label>
+              <select id="mapParentPhone"></select>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle">
+                <input type="checkbox" id="optPlus90" checked>
+                <span>Telefonlara otomatik +90 ekle</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="optTitleCase" checked>
+                <span>İsimlerin sadece baş harfini büyük yap</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" class="btn primary" id="btnTo3">Devam Et</button>
+        </section>
+
+        <!-- ADIM 3: Kurum & Ek Bilgiler -->
+        <section class="step" id="step3" hidden>
+          <div class="head">
+            <h2>Kurum ve ek bilgiler</h2>
+            <p class="sub">İsteğe bağlı — boş bırakıp direkt geçebilirsin.</p>
+          </div>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="orgInput">Kurum / Sınıf Adı</label>
+              <input type="text" id="orgInput" placeholder="Örn: İBKK veya 9-A" autocomplete="organization">
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" id="optOrgInName">
+              <span>İsmin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
+            </label>
+
+            <div class="field">
+              <label for="mapTc">TC Kimlik No</label>
+              <select id="mapTc"></select>
+            </div>
+            <div class="field">
+              <label for="mapBday">Doğum Tarihi</label>
+              <select id="mapBday"></select>
+            </div>
+            <div class="field">
+              <label for="mapAddress">Adres</label>
+              <select id="mapAddress"></select>
+            </div>
+          </div>
+
+          <button type="button" class="btn primary" id="btnTo4">Devam Et</button>
+        </section>
+
+        <!-- ADIM 4: İndir & Telefona Ekle -->
+        <section class="step" id="step4" hidden>
+          <div class="head">
+            <h2>Rehberin hazır</h2>
+            <p class="sub">İndirip WhatsApp veya Mail ile kendine at, tek dokunuşla hepsini ekle.</p>
+          </div>
+
+          <div class="warn" id="warnNote" role="status" hidden></div>
+
+          <button type="button" class="btn primary" id="btnDownload">
+            Rehber Dosyasını (.vcf) İndir
+          </button>
+
+          <div class="done-msg" id="doneMsg" role="status" aria-live="polite" hidden>
+            Dosya indi. Kendine WhatsApp veya Mail ile atıp açtığında "Tüm Kişileri Ekle" çıkacak.
+          </div>
+
+          <!-- Animasyonlu Görsel Rehber -->
+          <div class="guide">
+            <div class="guide-bar">
+              <span class="guide-label">Telefona nasıl eklenir?</span>
+              <div class="os-tabs" role="tablist">
+                <button type="button" class="os-tab active" id="osIos" role="tab" aria-selected="true">iPhone</button>
+                <button type="button" class="os-tab" id="osAndroid" role="tab" aria-selected="false">Android</button>
+              </div>
+            </div>
+
+            <div class="vsteps" id="guideIos">
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <path d="M42 16v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
+              </div>
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <path d="M30 24l24-8-8 24-4-10-12-6z" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round"/>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>2.</strong> WhatsApp / Mail'den kendine atıp aç</div>
+              </div>
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <path d="M34 24l5.5 5.5L51 18" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>3.</strong> <strong>Tüm Kişileri Ekle</strong></div>
+              </div>
+            </div>
+
+            <div class="vsteps" id="guideAndroid" hidden>
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <path d="M42 16v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
+              </div>
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <text x="42" y="28" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">.vcf</text>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>2.</strong> Dosyaya dokun</div>
+              </div>
+              <div class="vstep">
+                <svg viewBox="0 0 84 48" fill="none" aria-hidden="true">
+                  <rect x="14" y="6" width="56" height="36" rx="8" fill="#1c1c21"/>
+                  <path d="M34 24l5.5 5.5L51 18" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="ring" cx="42" cy="24" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
+                </svg>
+                <div class="vstep-txt"><strong>3.</strong> <strong>Kişiler</strong> ile ekle</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn subtle" id="btnRestart">Yeni liste yükle</button>
+        </section>
       </div>
 
-      <div class="form-stack">
-        <div class="field">
-          <label for="mapFirst">Ad (veya Ad Soyad)</label>
-          <select id="mapFirst"></select>
-        </div>
-        <div class="field">
-          <label for="mapLast">Soyad</label>
-          <select id="mapLast"></select>
-        </div>
-        <div class="field">
-          <label for="mapPhone">Öğrenci Telefonu</label>
-          <select id="mapPhone"></select>
-        </div>
-        <div class="field">
-          <label for="mapParentPhone">Veli Telefonu</label>
-          <select id="mapParentPhone"></select>
-        </div>
-
-        <div class="toggle-list">
-          <label class="toggle">
-            <input type="checkbox" id="optPlus90" checked>
-            <span>Telefonlara otomatik +90 ekle</span>
-          </label>
-          <label class="toggle">
-            <input type="checkbox" id="optTitleCase" checked>
-            <span>İsimlerin sadece baş harfini büyük yap</span>
-          </label>
-        </div>
-      </div>
-
-      <button type="button" class="btn primary" id="btnTo3">Devam Et</button>
-    </section>
-
-    <!-- ADIM 3: Kurum & Ek Bilgiler -->
-    <section class="step" id="step3" hidden>
-      <div class="head">
-        <h2>Kurum ve ek bilgiler</h2>
-        <p class="sub">İsteğe bağlı — boş bırakıp direkt geçebilirsin.</p>
-      </div>
-
-      <div class="form-stack">
-        <div class="field">
-          <label for="orgInput">Kurum / Sınıf Adı</label>
-          <input type="text" id="orgInput" placeholder="Örn: İBKK veya 9-A" autocomplete="organization">
-        </div>
-
-        <label class="toggle">
-          <input type="checkbox" id="optOrgInName">
-          <span>İsmin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
-        </label>
-
-        <div class="field">
-          <label for="mapTc">TC Kimlik No</label>
-          <select id="mapTc"></select>
-        </div>
-        <div class="field">
-          <label for="mapBday">Doğum Tarihi</label>
-          <select id="mapBday"></select>
-        </div>
-        <div class="field">
-          <label for="mapAddress">Adres</label>
-          <select id="mapAddress"></select>
-        </div>
-      </div>
-
-      <button type="button" class="btn primary" id="btnTo4">Önizle ve Hazırla</button>
-    </section>
-
-    <!-- ADIM 4: Önizle & İndir -->
-    <section class="step" id="step4" hidden>
-      <div class="head">
-        <h2>Rehberin hazır</h2>
-        <p class="sub" id="readySub">1. öğrencinin telefonunda nasıl görüneceği:</p>
-      </div>
-
-      <div class="contact-preview" aria-label="1. öğrenci rehber önizlemesi">
-        <div class="cp-head">
-          <div class="cp-avatar" id="prevAvatar">Ö</div>
-          <div>
-            <div class="cp-name" id="prevName">—</div>
-            <div class="cp-org" id="prevOrg" hidden></div>
+      <!-- Canlı 3D Telefon Kartı (Adım 2, 3, 4'te sürekli görünür) -->
+      <aside class="phone-stage" aria-label="Canlı 1. öğrenci rehber kartı">
+        <div class="phone-3d">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-top">
+            <div class="phone-avatar" id="prevAvatar">Ö</div>
+            <div class="phone-name" id="prevName">—</div>
+            <div class="phone-org" id="prevOrg" hidden></div>
           </div>
+          <div class="phone-rows" id="prevRows"></div>
         </div>
-        <div class="cp-list" id="prevRows"></div>
-      </div>
-
-      <div class="warn" id="warnNote" role="status" hidden></div>
-
-      <button type="button" class="btn primary" id="btnDownload">
-        Rehber Dosyasını (.vcf) İndir
-      </button>
-
-      <div class="done-msg" id="doneMsg" role="status" aria-live="polite" hidden>
-        Dosya indi. Aşağıdaki adımla telefona ekle.
-      </div>
-
-      <!-- Minimal Animasyonlu Görsel Rehber -->
-      <div class="guide">
-        <div class="guide-bar">
-          <span class="guide-label">Telefona nasıl eklenir?</span>
-          <div class="os-tabs" role="tablist">
-            <button type="button" class="os-tab active" id="osIos" role="tab" aria-selected="true">iPhone</button>
-            <button type="button" class="os-tab" id="osAndroid" role="tab" aria-selected="false">Android</button>
-          </div>
-        </div>
-
-        <div class="vsteps" id="guideIos">
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <path d="M48 18v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>1.</strong> İndir ve dosyayı aç</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <path d="M48 31V18m0 0l-4.5 4.5M48 18l4.5 4.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="38" y="25" width="20" height="12" rx="3" stroke="#38bdf8" stroke-width="1.4"/>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>2.</strong> Paylaş → <strong>Kişiler</strong></div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <path d="M40 27l5.5 5.5L57 21" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>3.</strong> <strong>Tüm Kişileri Ekle</strong></div>
-          </div>
-        </div>
-
-        <div class="vsteps" id="guideAndroid" hidden>
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <path d="M48 18v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <text x="48" y="31" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">.vcf</text>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#38bdf8" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>2.</strong> Dosyaya dokun</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 96 54" fill="none" aria-hidden="true">
-              <rect x="18" y="8" width="60" height="38" rx="8" fill="#1c1c21"/>
-              <path d="M40 27l5.5 5.5L57 21" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="ring" cx="48" cy="27" r="4" stroke="#34d399" stroke-width="1.5" opacity="0"/>
-            </svg>
-            <div class="vstep-txt"><strong>3.</strong> <strong>Kişiler</strong> ile ekle</div>
-          </div>
-        </div>
-      </div>
-
-      <button type="button" class="btn subtle" id="btnRestart">Yeni liste yükle</button>
-    </section>
+      </aside>
+    </div>
   </main>
 
   <script>
@@ -650,7 +713,11 @@
       const $ = (id) => document.getElementById(id);
 
       const els = {
-        steps: [ $('step1'), $('step2'), $('step3'), $('step4') ],
+        step1: $('step1'),
+        workspace: $('workspace'),
+        step2: $('step2'),
+        step3: $('step3'),
+        step4: $('step4'),
         btnBack: $('btnBack'),
         stepBrand: $('stepBrand'),
         progressFill: $('progressFill'),
@@ -660,6 +727,9 @@
         btnSelectFile: $('btnSelectFile'),
         btnSample: $('btnSample'),
         countTag: $('countTag'),
+        lblFirst: $('lblFirst'),
+        btnToggleSplit: $('btnToggleSplit'),
+        lastWrap: $('lastWrap'),
         mapFirst: $('mapFirst'),
         mapLast: $('mapLast'),
         mapPhone: $('mapPhone'),
@@ -687,18 +757,29 @@
         btnRestart: $('btnRestart'),
       };
 
-      const SPLIT = '__split__';
       const isAndroid = /Android/i.test(navigator.userAgent);
-      let state = { step: 1, headers: [], rows: [] };
+      let state = { step: 1, headers: [], rows: [], combinedName: true };
+
+      function setNameMode(combined) {
+        state.combinedName = combined;
+        els.lblFirst.textContent = combined ? 'Öğrenci Adı Soyadı' : 'Ad';
+        els.btnToggleSplit.textContent = combined ? 'Ad / Soyad ayrı sütunda' : 'Ad Soyad tek sütunda';
+        els.lastWrap.hidden = combined;
+        renderPreview();
+      }
 
       function goStep(n) {
         state.step = n;
-        els.steps.forEach((s, i) => { s.hidden = i + 1 !== n; });
+        els.step1.hidden = n !== 1;
+        els.workspace.hidden = n === 1;
+        els.step2.hidden = n !== 2;
+        els.step3.hidden = n !== 3;
+        els.step4.hidden = n !== 4;
         els.btnBack.hidden = n === 1;
         els.stepBrand.hidden = n !== 1;
         els.progressFill.style.width = `${n * 25}%`;
         els.doneMsg.hidden = true;
-        if (n === 4) renderPreview();
+        if (n >= 2) renderPreview();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -780,17 +861,17 @@
           /\b(ad\s*soyad|adi\s*soyadi|isim\s*soyisim|ogrenci\s*adi?\s*soyadi?|tam\s*ad)\b/.test(h)
         );
 
-        let first = '', last = '';
+        let first = '', last = '', combined = false;
         if (combinedIdx !== -1) {
           used.add(combinedIdx);
           first = String(combinedIdx);
-          last = SPLIT;
+          combined = true;
         } else {
           first = pick([/\b(ogrenci\s*adi?|adi|ad|isim)\b/]);
           last = pick([/\b(soyadi|soyad|soyisim)\b/]);
           if (first !== '' && last === '') {
             const vals = state.rows.slice(0, 5).map((r) => r[Number(first)] || '').filter(Boolean);
-            if (vals.length && vals.every((v) => v.includes(' '))) last = SPLIT;
+            combined = vals.length > 0 && vals.every((v) => v.includes(' '));
           }
         }
 
@@ -803,7 +884,7 @@
         const tc = pick([/\b(tc|tckn|kimlik)\b/]);
         const bday = pick([/\b(dogum|d\s*tarih|bday|birth)\b/]);
         const address = pick([/\b(adres|ikamet|mahalle|address)\b/]);
-        return { first, last, phone, parentPhone, tc, bday, address };
+        return { first, last, combined, phone, parentPhone, tc, bday, address };
       }
 
       // --- Formatters ---
@@ -863,9 +944,9 @@
 
         const out = [];
         for (const row of state.rows) {
-          const get = (i) => (i !== '' && i !== SPLIT ? (row[Number(i)] || '').trim() : '');
+          const get = (i) => (i !== '' ? (row[Number(i)] || '').trim() : '');
           let firstName = get(idxFirst), lastName = '';
-          if (idxLast === SPLIT) {
+          if (state.combinedName) {
             const sp = splitFullName(firstName);
             firstName = sp.first; lastName = sp.last;
           } else {
@@ -913,10 +994,10 @@
             `N:${escapeVCard(c.lastName)};${escapeVCard(c.firstName)};;;`,
             `FN:${escapeVCard(c.fullName)}`,
           ];
-          if (c.org) lines.push(`ORG:${escapeVCard(c.org)}`);
-          if (c.phone) lines.push(`TEL;TYPE=CELL:${c.phone}`);
+          if (c.org) lines.push(`ORG:${escapeVCard(c.org)};`);
+          if (c.phone) lines.push(`TEL;TYPE=CELL,VOICE:${c.phone}`);
           if (c.parentPhone) {
-            lines.push(`item1.TEL;TYPE=CELL:${c.parentPhone}`);
+            lines.push(`item1.TEL;TYPE=CELL,VOICE:${c.parentPhone}`);
             lines.push('item1.X-ABLabel:Veli');
           }
           if (c.bday) lines.push(`BDAY:${c.bday}`);
@@ -927,11 +1008,10 @@
         }).join('\r\n') + '\r\n';
       }
 
-      function populateSelect(el, headers, extras = []) {
+      function populateSelect(el, headers) {
         el.innerHTML = '';
         const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); };
         add('', '— Yok —');
-        extras.forEach((x) => add(x.value, x.label));
         headers.forEach((h, i) => add(String(i), h || `Sütun ${i + 1}`));
       }
 
@@ -939,6 +1019,7 @@
         const contacts = getContacts();
         const count = contacts.length;
 
+        els.countTag.textContent = `${count} öğrenci algılandı`;
         els.btnDownload.disabled = count === 0;
         els.btnDownload.textContent = `Rehber Dosyasını (.vcf) İndir (${count} kişi)`;
 
@@ -968,8 +1049,8 @@
         els.prevOrg.hidden = !first.org;
 
         const rows = [];
-        if (first.phone) rows.push({ k: 'cep', v: first.phone, phone: true });
-        if (first.parentPhone) rows.push({ k: 'Veli', v: first.parentPhone, phone: true });
+        if (first.phone) rows.push({ k: 'cep', v: first.phone, tel: true });
+        if (first.parentPhone) rows.push({ k: 'Veli', v: first.parentPhone, tel: true });
         if (first.bday) rows.push({ k: 'Doğum', v: first.bday });
         if (first.address) rows.push({ k: 'Adres', v: first.address });
         if (first.note) rows.push({ k: 'Notlar', v: first.note });
@@ -977,12 +1058,12 @@
         els.prevRows.innerHTML = '';
         for (const r of rows) {
           const item = document.createElement('div');
-          item.className = 'cp-item';
+          item.className = 'phone-row';
           const k = document.createElement('span');
-          k.className = 'cp-k';
+          k.className = 'phone-k';
           k.textContent = r.k;
           const v = document.createElement('span');
-          v.className = 'cp-v' + (r.phone ? ' phone' : '');
+          v.className = 'phone-v' + (r.tel ? ' tel' : '');
           v.textContent = r.v;
           item.append(k, v);
           els.prevRows.appendChild(item);
@@ -996,13 +1077,8 @@
         state.headers = table[0];
         state.rows = table.slice(1);
 
-        populateSelect(els.mapFirst, state.headers);
-        populateSelect(els.mapLast, state.headers, [{ value: SPLIT, label: '⇄ Ad sütunundan ayır (Birleşik)' }]);
-        populateSelect(els.mapPhone, state.headers);
-        populateSelect(els.mapParentPhone, state.headers);
-        populateSelect(els.mapTc, state.headers);
-        populateSelect(els.mapBday, state.headers);
-        populateSelect(els.mapAddress, state.headers);
+        [els.mapFirst, els.mapLast, els.mapPhone, els.mapParentPhone, els.mapTc, els.mapBday, els.mapAddress]
+          .forEach((el) => populateSelect(el, state.headers));
 
         const g = autoMap(state.headers);
         els.mapFirst.value = g.first;
@@ -1013,7 +1089,7 @@
         els.mapBday.value = g.bday;
         els.mapAddress.value = g.address;
 
-        els.countTag.textContent = `${state.rows.length} öğrenci algılandı`;
+        setNameMode(g.combined);
         if (autoAdvance) goStep(2);
       }
 
@@ -1028,15 +1104,13 @@
       }
 
       // --- Events ---
-      els.btnBack.addEventListener('click', () => {
-        if (state.step > 1) goStep(state.step - 1);
-      });
-
+      els.btnBack.addEventListener('click', () => { if (state.step > 1) goStep(state.step - 1); });
+      els.btnToggleSplit.addEventListener('click', () => setNameMode(!state.combinedName));
       els.btnTo3.addEventListener('click', () => goStep(3));
       els.btnTo4.addEventListener('click', () => goStep(4));
       els.btnRestart.addEventListener('click', () => {
         els.rawInput.value = '';
-        state = { step: 1, headers: [], rows: [] };
+        state = { step: 1, headers: [], rows: [], combinedName: true };
         goStep(1);
         els.rawInput.focus();
       });
@@ -1044,10 +1118,7 @@
       els.osIos.addEventListener('click', () => setGuideOS('ios'));
       els.osAndroid.addEventListener('click', () => setGuideOS('android'));
 
-      // Auto-advance immediately on paste
-      els.rawInput.addEventListener('paste', () => {
-        setTimeout(() => loadData(els.rawInput.value, true), 20);
-      });
+      els.rawInput.addEventListener('paste', () => setTimeout(() => loadData(els.rawInput.value, true), 20));
       els.rawInput.addEventListener('input', () => {
         if (els.rawInput.value.includes('\n')) loadData(els.rawInput.value, true);
       });
@@ -1069,6 +1140,15 @@
         els.rawInput.value = sample;
         if (!els.orgInput.value) els.orgInput.value = 'İBKK';
         loadData(sample, true);
+      });
+
+      [
+        els.mapFirst, els.mapLast, els.mapPhone, els.mapParentPhone,
+        els.mapTc, els.mapBday, els.mapAddress, els.orgInput,
+        els.optOrgInName, els.optPlus90, els.optTitleCase,
+      ].forEach((el) => {
+        el.addEventListener('input', renderPreview);
+        el.addEventListener('change', renderPreview);
       });
 
       els.btnDownload.addEventListener('click', () => {
