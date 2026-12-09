@@ -20,6 +20,9 @@
       --green: #34d399;
       --green-bg: rgba(52, 211, 153, 0.08);
       --green-border: rgba(52, 211, 153, 0.24);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.08);
+      --amber-border: rgba(251, 191, 36, 0.24);
       --radius: 14px;
       --radius-sm: 10px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
@@ -512,6 +515,16 @@
       font-weight: 500;
     }
 
+    .warn-note {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -609,12 +622,16 @@
               <select id="mapAddress"></select>
             </div>
             <div class="field full">
-              <label for="orgInput">Kurum / Grup Adı</label>
-              <input type="text" id="orgInput" placeholder="Örn: İBKK" autocomplete="organization">
+              <label for="orgInput">Kurum / Sınıf Adı</label>
+              <input type="text" id="orgInput" placeholder="Örn: İBKK veya 9-A" autocomplete="organization">
             </div>
           </div>
 
           <div class="checks">
+            <label class="check-label">
+              <input type="checkbox" id="optOrgInName">
+              <span>Kurum/sınıf adını ismin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
+            </label>
             <label class="check-label">
               <input type="checkbox" id="optPlus90" checked>
               <span>Telefonlara otomatik +90 ekle</span>
@@ -649,6 +666,8 @@
         <span class="download-meta">vCard 3.0 · UTF-8 · iOS & Android</span>
       </div>
 
+      <div class="warn-note" id="warnNote" role="status" hidden></div>
+
       <button type="button" class="primary" id="btnDownload">
         Rehber Dosyasını (.vcf) İndir
       </button>
@@ -681,12 +700,14 @@
         mapBday: $('mapBday'),
         mapAddress: $('mapAddress'),
         orgInput: $('orgInput'),
+        optOrgInName: $('optOrgInName'),
         optPlus90: $('optPlus90'),
         optTitleCase: $('optTitleCase'),
         prevAvatar: $('prevAvatar'),
         prevName: $('prevName'),
         prevOrg: $('prevOrg'),
         prevRows: $('prevRows'),
+        warnNote: $('warnNote'),
         btnDownload: $('btnDownload'),
         statusNote: $('statusNote'),
       };
@@ -920,6 +941,7 @@
         const idxAddr = col(els.mapAddress);
 
         const org = els.orgInput.value.trim();
+        const orgInName = els.optOrgInName.checked;
         const plus90 = els.optPlus90.checked;
         const titleCase = els.optTitleCase.checked;
 
@@ -944,6 +966,14 @@
             lastName = toTitleCaseTR(lastName);
           }
 
+          const rawFirst = firstName;
+          const rawLast = lastName;
+
+          if (orgInName && org) {
+            if (lastName) lastName = `${lastName} (${org})`;
+            else if (firstName) firstName = `${firstName} (${org})`;
+          }
+
           const phone = normalizePhone(get(idxPhone), plus90);
           const parentPhone = normalizePhone(get(idxParent), plus90);
           const tc = get(idxTc);
@@ -960,6 +990,8 @@
           contacts.push({
             firstName,
             lastName,
+            rawFirst,
+            rawLast,
             fullName: fullName || phone || parentPhone,
             org,
             phone,
@@ -1032,6 +1064,14 @@
           ? `Rehber Dosyasını (.vcf) İndir (${count} kişi)`
           : 'Rehber Dosyasını (.vcf) İndir';
 
+        const noPhone = contacts.filter((c) => !c.phone && !c.parentPhone).length;
+        const noStudentPhone = contacts.filter((c) => !c.phone && c.parentPhone).length;
+        const warns = [];
+        if (noPhone > 0) warns.push(`${noPhone} öğrencide hiç telefon numarası yok`);
+        if (noStudentPhone > 0) warns.push(`${noStudentPhone} öğrencide öğrenci telefonu boş (sadece veli telefonu var)`);
+        els.warnNote.textContent = warns.length ? `⚠ ${warns.join(' · ')}.` : '';
+        els.warnNote.hidden = warns.length === 0;
+
         const first = contacts[0];
         if (!first) {
           els.prevAvatar.textContent = '?';
@@ -1041,7 +1081,7 @@
           return;
         }
 
-        const initials = [first.firstName[0], first.lastName[0]]
+        const initials = [first.rawFirst[0], first.rawLast[0]]
           .filter(Boolean)
           .join('')
           .toLocaleUpperCase('tr-TR') || first.fullName.slice(0, 1).toLocaleUpperCase('tr-TR');
@@ -1190,6 +1230,7 @@
         els.mapBday,
         els.mapAddress,
         els.orgInput,
+        els.optOrgInName,
         els.optPlus90,
         els.optTitleCase,
       ].forEach((el) => {
