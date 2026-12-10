@@ -205,36 +205,51 @@
     }
 
     /* Real Google Sheets-style Column Preview */
+    .sheet-sticky {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      background: var(--bg);
+      padding-bottom: 6px;
+    }
+
     .sheet {
-      border-radius: 14px;
+      border-radius: 13px;
       overflow: hidden;
       border: 1px solid var(--line-strong);
       background: #0e0e11;
-      font-size: 14px;
+      font-size: 13.5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+
+    .sheet.flash {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: scale(0.992);
     }
 
     .sheet-row {
       display: grid;
-      grid-template-columns: 38px minmax(0, 1fr);
+      grid-template-columns: 34px minmax(0, 1fr);
       border-bottom: 1px solid var(--line);
     }
 
     .sheet-row:last-child { border-bottom: 0; }
 
     .sheet-idx {
-      background: #16161b;
+      background: #15151a;
       color: var(--subtle);
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
       display: grid;
       place-items: center;
       border-right: 1px solid var(--line);
-      padding: 9px 0;
+      padding: 6px 0;
       user-select: none;
     }
 
     .sheet-cell {
-      padding: 9px 14px;
+      padding: 6px 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -242,32 +257,64 @@
     }
 
     .sheet-row.col-letter {
-      background: #16161b;
+      background: #15151a;
     }
 
     .sheet-row.col-letter .sheet-cell {
       text-align: center;
       font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      padding: 6px 14px;
+      background: rgba(56, 189, 248, 0.09);
+      padding: 5px 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-row.header-row {
+      border-bottom: 1.5px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .sheet-row.header-row .sheet-idx {
+      background: #18202c;
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .sheet-row.header-row .sheet-cell {
-      font-weight: 650;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .sheet-row.data-row .sheet-cell {
-      color: #d4d4d8;
+    .sheet-hdr-badge {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
     }
 
-    .sheet-row.data-row .sheet-cell.empty {
-      color: var(--subtle);
-      font-style: italic;
+    .sheet-row.data-row .sheet-cell { color: #d4d4d8; }
+    .sheet-row.data-row .sheet-cell.empty { color: var(--subtle); font-style: italic; }
+
+    /* Smooth swap area below sticky sheet */
+    .swap-in {
+      animation: iosSwap 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes iosSwap {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Column Picker Grid (when user says "Hayır") */
@@ -564,17 +611,19 @@
         <p class="sub" id="askSub">İlk 5 satırı aşağıda görebilirsin.</p>
       </div>
 
-      <!-- Gerçek Sheets sütun önizlemesi -->
-      <div class="sheet" id="sheetPreview" hidden></div>
+      <!-- Gerçek Sheets sütun önizlemesi (seçim sırasında üstte sabit kalır) -->
+      <div class="sheet-sticky" id="sheetWrap" hidden>
+        <div class="sheet" id="sheetPreview"></div>
+      </div>
 
       <!-- "Hayır" denince veya tahmin yoksa açılan sütun seçici -->
-      <div class="col-picker" id="colPicker" hidden>
+      <div class="col-picker swap-in" id="colPicker" hidden>
         <div class="col-picker-title">Doğru sütunu seç:</div>
         <div class="col-chips" id="colChips"></div>
       </div>
 
       <!-- Onay Butonları -->
-      <div class="btn-stack">
+      <div class="btn-stack swap-in" id="confirmBox">
         <div class="btn-pair" id="confirmPair">
           <button type="button" class="btn" id="btnNo">Hayır, başka sütun</button>
           <button type="button" class="btn primary" id="btnYes">Evet, doğru ✓</button>
@@ -726,9 +775,11 @@
         askKicker: $('askKicker'),
         askTitle: $('askTitle'),
         askSub: $('askSub'),
+        sheetWrap: $('sheetWrap'),
         sheetPreview: $('sheetPreview'),
         colPicker: $('colPicker'),
         colChips: $('colChips'),
+        confirmBox: $('confirmBox'),
         confirmPair: $('confirmPair'),
         btnNo: $('btnNo'),
         btnYes: $('btnYes'),
@@ -898,15 +949,15 @@
         return { title: '', optional: true };
       }
 
-      // --- Render Mini Google Sheet for a Column ---
-      function renderSheetColumn(colIdx) {
+      // --- Render Mini Google Sheet for a Column (first 5 NON-EMPTY rows) ---
+      function renderSheetColumn(colIdx, flash = false) {
         els.sheetPreview.innerHTML = '';
         if (colIdx < 0 || colIdx >= state.headers.length) {
-          els.sheetPreview.hidden = true;
+          els.sheetWrap.hidden = true;
           return;
         }
 
-        const addRow = (idxText, cellText, cls = 'data-row', isEmpty = false) => {
+        const addRow = (idxText, cellText, cls = 'data-row', isEmpty = false, badge = '') => {
           const r = document.createElement('div');
           r.className = `sheet-row ${cls}`;
           const i = document.createElement('div');
@@ -914,21 +965,39 @@
           i.textContent = idxText;
           const c = document.createElement('div');
           c.className = 'sheet-cell' + (isEmpty ? ' empty' : '');
-          c.textContent = cellText;
+          const txt = document.createElement('span');
+          txt.textContent = cellText;
+          c.appendChild(txt);
+          if (badge) {
+            const b = document.createElement('span');
+            b.className = 'sheet-hdr-badge';
+            b.textContent = badge;
+            c.appendChild(b);
+          }
           r.append(i, c);
           els.sheetPreview.appendChild(r);
         };
 
-        addRow('', colLetter(colIdx), 'col-letter');
-        addRow('1', state.headers[colIdx] || `Sütun ${colIdx + 1}`, 'header-row');
+        addRow('', `${colLetter(colIdx)} SÜTUNU`, 'col-letter');
+        addRow('1', state.headers[colIdx] || `Sütun ${colIdx + 1}`, 'header-row', false, 'Başlık');
 
-        const previewRows = state.rows.slice(0, 5);
-        previewRows.forEach((row, idx) => {
-          const val = (row[colIdx] || '').trim();
-          addRow(String(idx + 2), val || '(boş)', 'data-row', !val);
-        });
+        const nonEmpty = [];
+        for (let r = 0; r < state.rows.length && nonEmpty.length < 5; r++) {
+          const val = (state.rows[r][colIdx] || '').trim();
+          if (val) nonEmpty.push({ rowNum: r + 2, val });
+        }
 
-        els.sheetPreview.hidden = false;
+        if (nonEmpty.length === 0) {
+          addRow('—', 'Bu sütunda dolu veri yok', 'data-row', true);
+        } else {
+          nonEmpty.forEach((item) => addRow(String(item.rowNum), item.val, 'data-row', false));
+        }
+
+        els.sheetWrap.hidden = false;
+        if (flash) {
+          els.sheetPreview.classList.add('flash');
+          setTimeout(() => els.sheetPreview.classList.remove('flash'), 200);
+        }
       }
 
       function renderColChips(activeIdx, onSelect) {
@@ -954,9 +1023,10 @@
       }
 
       // --- Screen Controller ---
-      function renderScreen() {
-        const total = state.flow.length + 3; // paste + flow + org + final
-        const currentStepNum = state.cursor + 2; // 1-based
+      function renderScreen(opts = {}) {
+        const { scroll = true, flash = false } = opts;
+        const total = state.flow.length + 3;
+        const currentStepNum = state.cursor + 2;
         els.progressFill.style.width = `${Math.min(100, Math.round((currentStepNum / total) * 100))}%`;
 
         els.btnBack.hidden = state.cursor < 0;
@@ -972,29 +1042,31 @@
           const key = state.flow[state.cursor];
           const meta = getAskMeta(key);
           const colIdx = state.map[key];
+          const isPicking = state.picking || colIdx < 0;
 
           els.askKicker.textContent = `Adım ${state.cursor + 2} / ${total}`;
           els.askTitle.textContent = colIdx >= 0 ? meta.title : meta.title.replace('bu sütunda mı?', 'hangi sütunda?');
-          els.askSub.textContent = colIdx >= 0
-            ? `${state.rows.length} öğrenciden ilk ${Math.min(5, state.rows.length)} satır:`
-            : 'Aşağıdan doğru sütunu seç veya bu bilgi yoksa geç.';
+          els.askSub.textContent = isPicking
+            ? 'Aşağıdan doğru sütuna dokun, üstteki önizleme anında güncellenir.'
+            : `${state.rows.length} öğrenciden dolu ilk 5 satır:`;
 
-          renderSheetColumn(colIdx);
+          renderSheetColumn(colIdx, flash);
 
-          const showPicker = state.picking || colIdx < 0;
-          els.colPicker.hidden = !showPicker;
-          if (showPicker) {
-            renderColChips(colIdx, (chosenIdx) => {
-              state.map[key] = chosenIdx;
-              state.picking = false;
-              renderScreen();
-            });
-          }
-
+          // When picking: hide confirm buttons & show column picker; when confirmed/selected: swap back smoothly
+          els.colPicker.hidden = !isPicking;
+          els.confirmBox.hidden = isPicking && colIdx >= 0;
           els.confirmPair.hidden = colIdx < 0;
           els.btnSkip.hidden = !meta.optional;
 
-          if (key === 'first') {
+          if (isPicking) {
+            renderColChips(colIdx, (chosenIdx) => {
+              state.map[key] = chosenIdx;
+              state.picking = false;
+              renderScreen({ scroll: false, flash: true });
+            });
+          }
+
+          if (key === 'first' && !isPicking) {
             els.btnSplitToggle.hidden = false;
             els.btnSplitToggle.textContent = state.combinedName
               ? 'Ad ve Soyad ayrı sütunlarda'
@@ -1008,7 +1080,7 @@
           renderFinal();
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       // --- Formatters & vCard 3.0 ---
@@ -1220,7 +1292,7 @@
 
       els.btnNo.addEventListener('click', () => {
         state.picking = true;
-        renderScreen();
+        renderScreen({ scroll: false });
       });
 
       els.btnSkip.addEventListener('click', () => {
