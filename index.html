@@ -307,15 +307,22 @@
     .sheet-row.data-row .sheet-cell { color: #d4d4d8; }
     .sheet-row.data-row .sheet-cell.empty { color: var(--subtle); font-style: italic; }
 
-    /* Smooth swap area below sticky sheet */
-    .swap-in {
-      animation: iosSwap 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Smooth iOS grid-row height transition (zero vertical jump) */
+    .stage.top-align { justify-content: flex-start; }
+
+    .collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
-    @keyframes iosSwap {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+    .collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
     }
+
+    .collapse > div { overflow: hidden; }
 
     /* Column Picker Grid (when user says "Hayır") */
     .col-picker {
@@ -617,19 +624,27 @@
       </div>
 
       <!-- "Hayır" denince veya tahmin yoksa açılan sütun seçici -->
-      <div class="col-picker swap-in" id="colPicker" hidden>
-        <div class="col-picker-title">Doğru sütunu seç:</div>
-        <div class="col-chips" id="colChips"></div>
+      <div class="collapse" id="colPicker">
+        <div>
+          <div class="col-picker">
+            <div class="col-picker-title">Doğru sütunu seç:</div>
+            <div class="col-chips" id="colChips"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Onay Butonları -->
-      <div class="btn-stack swap-in" id="confirmBox">
-        <div class="btn-pair" id="confirmPair">
-          <button type="button" class="btn" id="btnNo">Hayır, başka sütun</button>
-          <button type="button" class="btn primary" id="btnYes">Evet, doğru ✓</button>
+      <div class="collapse open" id="confirmBox">
+        <div>
+          <div class="btn-stack">
+            <div class="btn-pair" id="confirmPair">
+              <button type="button" class="btn" id="btnNo">Hayır, başka sütun</button>
+              <button type="button" class="btn primary" id="btnYes">Evet, doğru ✓</button>
+            </div>
+            <button type="button" class="btn subtle" id="btnSplitToggle" hidden></button>
+            <button type="button" class="btn subtle" id="btnSkip" hidden>Bu bilgi listede yok, geç</button>
+          </div>
         </div>
-        <button type="button" class="btn subtle" id="btnSplitToggle" hidden></button>
-        <button type="button" class="btn subtle" id="btnSkip" hidden>Bu bilgi listede yok, geç</button>
       </div>
     </section>
 
@@ -1036,6 +1051,7 @@
         els.scrAsk.hidden = !(state.cursor >= 0 && state.cursor < state.flow.length);
         els.scrOrg.hidden = state.cursor !== state.flow.length;
         els.scrFinal.hidden = state.cursor !== state.flow.length + 1;
+        document.querySelector('main.stage').classList.toggle('top-align', !els.scrAsk.hidden);
         els.doneMsg.hidden = true;
 
         if (state.cursor >= 0 && state.cursor < state.flow.length) {
@@ -1052,9 +1068,9 @@
 
           renderSheetColumn(colIdx, flash);
 
-          // When picking: hide confirm buttons & show column picker; when confirmed/selected: swap back smoothly
-          els.colPicker.hidden = !isPicking;
-          els.confirmBox.hidden = isPicking && colIdx >= 0;
+          // Smooth iOS height/opacity transition between picker and confirm buttons
+          els.colPicker.classList.toggle('open', isPicking);
+          els.confirmBox.classList.toggle('open', !(isPicking && colIdx >= 0));
           els.confirmPair.hidden = colIdx < 0;
           els.btnSkip.hidden = !meta.optional;
 
