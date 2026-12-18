@@ -531,42 +531,6 @@
     .warn { text-align: center; font-size: 13px; color: var(--amber); }
     .done-msg { text-align: center; font-size: 14px; color: var(--green); }
 
-    /* Guide */
-    .guide { display: grid; gap: 10px; padding-top: 4px; }
-    .guide-bar { display: flex; align-items: center; justify-content: space-between; }
-    .guide-label { font-size: 13px; color: var(--muted); }
-    .os-tabs { display: inline-flex; gap: 4px; }
-
-    .os-tab {
-      background: transparent;
-      border: 0;
-      color: var(--subtle);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 550;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .os-tab.active { background: var(--surface); color: var(--text); }
-
-    .vsteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    .vstep {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 10px 8px;
-      display: grid;
-      gap: 6px;
-      justify-items: center;
-      text-align: center;
-    }
-
-    .vstep svg { width: 100%; max-width: 78px; height: 44px; }
-    .vstep-txt { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
-    .vstep-txt strong { color: var(--text); }
-
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -577,7 +541,7 @@
       <span class="brand" id="brand">Öğrenci Rehberi</span>
       <div class="privacy-pill">
         <span class="privacy-dot" aria-hidden="true"></span>
-        <span>%100 tarayıcıda</span>
+        <span>VCF e-posta ile iletilir</span>
       </div>
     </div>
     <div class="progress" aria-hidden="true">
@@ -593,6 +557,15 @@
         <h1>Öğrenci listeni yapıştır</h1>
         <p class="sub">Excel veya Google Tablolar'dan kopyalayıp yapıştır — otomatik devam eder.</p>
       </div>
+
+      <div class="form-stack">
+        <div class="field">
+          <label for="emailInput">Rehber hangi e-posta adresine gönderilsin?</label>
+          <input type="email" id="emailInput" placeholder="ornek@gmail.com" autocomplete="email" inputmode="email">
+          <span class="sub">Dosya Cloudflare ve Resend üzerinden e-posta eki olarak iletilir; uygulama kopya saklamaz.</span>
+        </div>
+      </div>
+      <div class="warn" id="emailEntryMsg" role="status" hidden></div>
 
       <div class="paste-wrap" id="dropzone">
         <textarea
@@ -664,7 +637,7 @@
 
         <label class="toggle">
           <input type="checkbox" id="optOrgInName">
-          <span>İsmin sonuna da ekle (WhatsApp & aramalarda görünür)</span>
+          <span>İsmin sonuna da ekle (rehber uygulamalarında görünür)</span>
         </label>
         <label class="toggle">
           <input type="checkbox" id="optPlus90" checked>
@@ -679,12 +652,13 @@
       <button type="button" class="btn primary" id="btnToFinal">Önizle ve Hazırla</button>
     </section>
 
-    <!-- EKRAN 4: ÖNİZLE & İNDİR -->
+    <!-- EKRAN 4: ÖNİZLE & E-POSTA İLE GÖNDER -->
     <section class="screen" id="scrFinal" hidden>
       <div class="head">
         <span class="step-kicker" id="finalKicker">Hazır</span>
         <h2>Rehber dosyan hazır</h2>
         <p class="sub">1. öğrencinin rehberde nasıl görüneceği:</p>
+        <p class="sub" id="emailSummary"></p>
       </div>
 
       <div class="final-card">
@@ -700,70 +674,12 @@
 
       <div class="warn" id="warnNote" role="status" hidden></div>
 
-      <button type="button" class="btn primary" id="btnDownload">
-        Rehber Dosyasını (.vcf) İndir
+      <button type="button" class="btn primary" id="btnEmail">
+        Mailime Gönder
       </button>
 
       <div class="done-msg" id="doneMsg" role="status" aria-live="polite" hidden>
-        Dosya indi. Telefonda açıp kişileri tek seferde ekleyebilirsin.
-      </div>
-
-      <div class="guide">
-        <div class="guide-bar">
-          <span class="guide-label">Telefona nasıl eklenir?</span>
-          <div class="os-tabs" role="tablist">
-            <button type="button" class="os-tab active" id="osIos" role="tab" aria-selected="true">iPhone</button>
-            <button type="button" class="os-tab" id="osAndroid" role="tab" aria-selected="false">Android</button>
-          </div>
-        </div>
-
-        <div class="vsteps" id="guideIos">
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <path d="M39 14v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <path d="M27 22l24-8-8 24-4-10-12-6z" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round"/>
-            </svg>
-            <div class="vstep-txt"><strong>2.</strong> WhatsApp / Mail ile kendine atıp aç</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <path d="M31 22l5.5 5.5L48 16" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="vstep-txt"><strong>3.</strong> <strong>Tüm Kişileri Ekle</strong></div>
-          </div>
-        </div>
-
-        <div class="vsteps" id="guideAndroid" hidden>
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <path d="M39 14v14m0 0l-5-5m5 5l5-5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="vstep-txt"><strong>1.</strong> <code>.vcf</code> indir</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <text x="39" y="26" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">.vcf</text>
-            </svg>
-            <div class="vstep-txt"><strong>2.</strong> Dosyaya dokun</div>
-          </div>
-          <div class="vstep">
-            <svg viewBox="0 0 78 44" fill="none" aria-hidden="true">
-              <rect x="13" y="4" width="52" height="36" rx="8" fill="#1c1c21"/>
-              <path d="M31 22l5.5 5.5L48 16" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="vstep-txt"><strong>3.</strong> <strong>Kişiler</strong> ile ekle</div>
-          </div>
-        </div>
+        Mail gönderildi. Gelen kutunu kontrol edin.
       </div>
 
       <button type="button" class="btn subtle" id="btnRestart">Yeni liste yükle</button>
@@ -787,6 +703,8 @@
         fileInput: $('fileInput'),
         btnSelectFile: $('btnSelectFile'),
         btnSample: $('btnSample'),
+        emailInput: $('emailInput'),
+        emailEntryMsg: $('emailEntryMsg'),
         askKicker: $('askKicker'),
         askTitle: $('askTitle'),
         askSub: $('askSub'),
@@ -806,21 +724,16 @@
         optTitleCase: $('optTitleCase'),
         btnToFinal: $('btnToFinal'),
         finalKicker: $('finalKicker'),
+        emailSummary: $('emailSummary'),
         prevAvatar: $('prevAvatar'),
         prevName: $('prevName'),
         prevOrg: $('prevOrg'),
         prevRows: $('prevRows'),
         warnNote: $('warnNote'),
-        btnDownload: $('btnDownload'),
+        btnEmail: $('btnEmail'),
         doneMsg: $('doneMsg'),
-        osIos: $('osIos'),
-        osAndroid: $('osAndroid'),
-        guideIos: $('guideIos'),
-        guideAndroid: $('guideAndroid'),
         btnRestart: $('btnRestart'),
       };
-
-      const isAndroid = /Android/i.test(navigator.userAgent);
 
       let state = {
         headers: [],
@@ -840,17 +753,6 @@
         }
         return s;
       }
-
-      function setGuideOS(os) {
-        const ios = os === 'ios';
-        els.osIos.classList.toggle('active', ios);
-        els.osIos.setAttribute('aria-selected', String(ios));
-        els.osAndroid.classList.toggle('active', !ios);
-        els.osAndroid.setAttribute('aria-selected', String(!ios));
-        els.guideIos.hidden = !ios;
-        els.guideAndroid.hidden = ios;
-      }
-      setGuideOS(isAndroid ? 'android' : 'ios');
 
       // --- RFC 4180 Parser ---
       function detectDelimiter(text) {
@@ -932,15 +834,51 @@
           }
         }
 
-        const parentPhone = pick([
+        let parentPhone = pick([
           /\b(veli|anne|baba|ebeveyn).*(tel|gsm|cep|numara|no)\b/,
           /\b(tel|gsm|cep).*(veli|anne|baba)\b/,
           /\b(veli\s*telefon|veli\s*no|veli\s*gsm)\b/,
         ]);
-        const phone = pick([/\b(ogrenci).*(tel|gsm|cep|no)\b/, /\b(telefon|tel|gsm|cep|numara|phone)\b/]);
+        let phone = pick([/\b(ogrenci).*(tel|gsm|cep|no)\b/, /\b(telefon|tel|gsm|cep|numara|phone)\b/]);
         const tc = pick([/\b(tc|tckn|kimlik)\b/]);
         const bday = pick([/\b(dogum|d\s*tarih|bday|birth)\b/]);
         const address = pick([/\b(adres|ikamet|mahalle|address)\b/]);
+
+        // Header names may vary or be missing. Infer phone columns from the
+        // actual values so the confirmation step can still start with a guess.
+        const phoneLike = [];
+        headers.forEach((_, idx) => {
+          let matches = 0;
+          let checked = 0;
+          rows.slice(0, 20).forEach((row) => {
+            const value = (row[idx] || '').trim();
+            if (!value) return;
+            checked++;
+            const digits = (value.match(/\d/g) || []).length;
+            if (digits >= 10 && digits <= 14 && /^\+?[0-9\s().-]+$/.test(value)) matches++;
+          });
+          if (checked > 0 && matches / checked >= 0.6) phoneLike.push(idx);
+        });
+
+        if (phone === -1) {
+          phone = phoneLike.find((idx) => !used.has(idx)) ?? -1;
+          if (phone !== -1) used.add(phone);
+        }
+        if (parentPhone === -1) {
+          parentPhone = phoneLike.find((idx) => !used.has(idx)) ?? -1;
+          if (parentPhone !== -1) used.add(parentPhone);
+        }
+
+        if (first === -1) {
+          first = norm.findIndex((h) =>
+            /\b(ad|adi|isim|ad\s*soyad|tam\s*ad|ogrenci)\b/.test(h)
+          );
+        }
+        if (!combinedName && last === -1) {
+          last = norm.findIndex((h, idx) =>
+            idx !== first && /\b(soyad|soyadi|soyisim)\b/.test(h)
+          );
+        }
 
         return { combinedName, map: { first, last, phone, parentPhone, tc, bday, address } };
       }
@@ -1220,8 +1158,11 @@
         const contacts = getContacts();
         const count = contacts.length;
         els.finalKicker.textContent = `${count} öğrenci hazır`;
-        els.btnDownload.disabled = count === 0;
-        els.btnDownload.textContent = `Rehber Dosyasını (.vcf) İndir (${count} kişi)`;
+        els.emailSummary.textContent = `Gönderilecek adres: ${els.emailInput.value.trim()}`;
+        els.btnEmail.disabled = count === 0;
+        els.btnEmail.textContent = count
+          ? `${count} Kişilik Rehberi Mailime Gönder`
+          : 'Gönderilecek kişi bulunamadı';
 
         const noPhone = contacts.filter((c) => !c.phone && !c.parentPhone).length;
         const noStudent = contacts.filter((c) => !c.phone && c.parentPhone).length;
@@ -1264,7 +1205,19 @@
         }
       }
 
+      function isValidEmail(email) {
+        return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
       function loadData(text) {
+        if (!isValidEmail(els.emailInput.value.trim())) {
+          els.emailEntryMsg.textContent = 'Önce rehberin gönderileceği e-posta adresini gir.';
+          els.emailEntryMsg.hidden = false;
+          els.emailInput.focus();
+          return;
+        }
+        els.emailEntryMsg.hidden = true;
+
         const table = parseDelimited(text);
         if (table.length < 2) return;
         state.headers = table[0];
@@ -1338,12 +1291,15 @@
         els.rawInput.focus();
       });
 
-      els.osIos.addEventListener('click', () => setGuideOS('ios'));
-      els.osAndroid.addEventListener('click', () => setGuideOS('android'));
-
       els.rawInput.addEventListener('paste', () => setTimeout(() => loadData(els.rawInput.value), 20));
       els.rawInput.addEventListener('input', () => {
         if (els.rawInput.value.includes('\n')) loadData(els.rawInput.value);
+      });
+      els.emailInput.addEventListener('input', () => {
+        els.emailEntryMsg.hidden = true;
+        if (isValidEmail(els.emailInput.value.trim()) && els.rawInput.value.includes('\n') && state.cursor === -1) {
+          loadData(els.rawInput.value);
+        }
       });
 
       els.btnSelectFile.addEventListener('click', () => els.fileInput.click());
@@ -1363,22 +1319,49 @@
         els.rawInput.value = sample;
         if (!els.orgInput.value) els.orgInput.value = 'İBKK';
         loadData(sample);
+        requestAnimationFrame(() => {
+          if (state.cursor === 0) renderScreen({ scroll: false });
+        });
       });
 
-      els.btnDownload.addEventListener('click', () => {
+      els.btnEmail.addEventListener('click', async () => {
         const contacts = getContacts();
         if (!contacts.length) return;
-        const vcf = buildVCard(contacts);
-        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ogrenciler_rehber.vcf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        els.doneMsg.hidden = false;
+
+        const email = els.emailInput.value.trim();
+        if (!isValidEmail(email)) {
+          els.doneMsg.textContent = 'E-posta adresi geçersiz. Geri dönüp düzelt.';
+          els.doneMsg.classList.add('warn');
+          els.doneMsg.hidden = false;
+          return;
+        }
+
+        els.doneMsg.classList.remove('warn');
+        els.btnEmail.disabled = true;
+        els.btnEmail.textContent = 'Mail gönderiliyor…';
+        els.doneMsg.hidden = true;
+
+        try {
+          const vcf = buildVCard(contacts);
+          const response = await fetch('/api/send-vcf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, vcf }),
+          });
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) throw new Error(result.error || 'Mail gönderilemedi');
+
+          els.doneMsg.textContent = 'Mail gönderildi. Gelen kutunu kontrol et.';
+          els.doneMsg.hidden = false;
+        } catch (error) {
+          els.doneMsg.textContent = `Mail gönderilemedi: ${error.message}`;
+          els.doneMsg.classList.add('warn');
+          els.doneMsg.hidden = false;
+        } finally {
+          els.btnEmail.disabled = false;
+          els.btnEmail.textContent = `${contacts.length} Kişilik Rehberi Mailime Gönder`;
+        }
       });
     })();
   </script>

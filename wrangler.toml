@@ -1,0 +1,14 @@
+name = "rehbere-hiyel-studio"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-09"
+
+[env]
+production = {}
+
+[[ratelimits]]
+name = "SEND_RATE_LIMITER"
+namespace_id = "8237419062"
+
+[ratelimits.simple]
+limit = 10
+period = 60
