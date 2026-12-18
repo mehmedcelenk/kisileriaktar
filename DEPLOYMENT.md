@@ -24,14 +24,13 @@ Preview dağıtımlarında gerçek e-posta göndermeyi açacaksan ayrı Resend a
 
 ## 3. İstek sınırı
 
-`wrangler.toml`, mevcut Pages projesinin Cloudflare'dan indirilen ayarlarını içerir ve `SEND_RATE_LIMITER` binding'ini tanımlar. Bu dosya Pages projesinin yapılandırma kaynağı olur. Wrangler 4.36.0 veya üstü gerekir.
+`wrangler.toml`, mevcut Pages projesinin Cloudflare'dan indirilen ayarlarını korur. Pages Wrangler yapılandırması Workers Rate Limiting binding'ini kabul etmediğinden, bu Pages Function içinde böyle bir binding yoktur. Resend'in ücretsiz planı şu anda günde 100 iletiyle sınırlıdır.
 
-Cloudflare rate limit yaklaşık olarak her Cloudflare lokasyonunda IP başına dakikada 10 gönderim sınırlar. Preview ortamında gönderim açılmayacaksa oraya Resend anahtarı ekleme; Function gönderimi kapalı tutar.
-Detaylar: [Pages Functions yapılandırması](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) ve [Rate Limiting API](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+Ek koruma için Cloudflare Dashboard'da **Security → WAF → Rate limiting rules** altında `/api/send-vcf` yoluna POST istekleri için bir kural oluşturabilirsin. Örneğin IP başına 60 saniyede 10 istek; ortak okul/ağ IP'lerinde kullanıcıların birlikte bu sınıra takılabileceğini hesaba kat.
 
 ## 4. Çalıştırma ve kontrol
 
-Pages dağıtımından sonra örnek listeyle bir e-posta gönder. E-posta içindeki `ogrenciler_rehber.vcf` ekini açıp kişi kayıtlarını kontrol et. API anahtarı, doğrulanmış gönderici veya rate-limit binding'i eksikse Function gönderim yapmaz; kullanıcıya hata gösterir.
+Pages dağıtımından ve Resend ayarlarından sonra örnek listeyle bir e-posta gönder. E-posta içindeki `ogrenciler_rehber.vcf` ekini açıp kişi kayıtlarını kontrol et. API anahtarı veya doğrulanmış gönderici eksikse Function gönderim yapmaz; kullanıcıya hata gösterir.
 
 Endpoint testleri:
 

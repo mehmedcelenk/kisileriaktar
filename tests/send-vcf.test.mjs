@@ -21,7 +21,6 @@ function makeEnv(overrides = {}) {
   return {
     RESEND_API_KEY: 'test-key',
     RESEND_FROM_EMAIL: 'Rehber <rehber@example.com>',
-    SEND_RATE_LIMITER: { limit: async () => ({ success: true }) },
     ...overrides,
   };
 }
@@ -65,15 +64,6 @@ test('rejects oversized request bodies before sending email', async () => {
   assert.equal(response.status, 413);
 });
 
-test('requires a configured Cloudflare rate limiter', async () => {
-  const response = await onRequestPost({
-    request: makeRequest({ email: 'person@example.com', vcf: 'BEGIN:VCARD\r\nEND:VCARD\r\n' }),
-    env: makeEnv({ SEND_RATE_LIMITER: undefined }),
-  });
-
-  assert.equal(response.status, 503);
-});
-
 test('rejects cross-origin requests', async () => {
   const request = makeRequest({ email: 'person@example.com', vcf: 'BEGIN:VCARD\r\nEND:VCARD\r\n' });
   const headers = new Headers(request.headers);
@@ -86,24 +76,6 @@ test('rejects cross-origin requests', async () => {
   });
 
   assert.equal(response.status, 403);
-});
-
-test('limits requests by connecting IP', async () => {
-  let rateLimitKey;
-  const response = await onRequestPost({
-    request: makeRequest({ email: 'person@example.com', vcf: 'BEGIN:VCARD\r\nEND:VCARD\r\n' }),
-    env: makeEnv({
-      SEND_RATE_LIMITER: {
-        limit: async ({ key }) => {
-          rateLimitKey = key;
-          return { success: false };
-        },
-      },
-    }),
-  });
-
-  assert.equal(response.status, 429);
-  assert.equal(rateLimitKey, '192.0.2.10');
 });
 
 test('rejects incomplete vCards without sending email', async () => {

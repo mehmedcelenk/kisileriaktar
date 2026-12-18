@@ -7,25 +7,9 @@ export async function onRequestPost(context) {
   if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
     return json({ error: 'Sunucu e-posta ayarları tamamlanmamış.' }, 503);
   }
-  if (!env.SEND_RATE_LIMITER) {
-    return json({ error: 'Sunucu istek sınırı yapılandırılmamış.' }, 503);
-  }
-
   const origin = request.headers.get('Origin');
   if (!origin || origin !== new URL(request.url).origin) {
     return json({ error: 'İstek kaynağı doğrulanamadı.' }, 403);
-  }
-
-  try {
-    const { success } = await env.SEND_RATE_LIMITER.limit({
-      key: request.headers.get('CF-Connecting-IP') || 'unknown',
-    });
-    if (!success) {
-      return json({ error: 'Çok sık gönderim denendi. Bir dakika sonra tekrar dene.' }, 429);
-    }
-  } catch {
-    console.error('Cloudflare rate limiter unavailable');
-    return json({ error: 'Gönderim güvenlik kontrolü şu anda çalışmıyor.' }, 503);
   }
 
   const contentLength = Number(request.headers.get('Content-Length') || 0);
